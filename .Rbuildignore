@@ -18,6 +18,6 @@ CODE_OF_CONDUCT.md
 ^\.github$
 ^\vignettes\^junk
 junk
-workspace_fasterRaster.code-workspace
+*.code-workspace
 ^doc$
 ^Meta$
