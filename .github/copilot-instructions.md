@@ -11,7 +11,7 @@ applyTo: '**/.r'
 - **Quality:** I will check your code with another code-optimized LMM.
 
 ## Project management
-- **File names:** Use snake_case for file names, and ensure they are descriptive of their contents (e.g., `spatialFolds.r`, `modelTraining.r`).
+- **File names:** Use camelCase for file names, and ensure they are descriptive of their contents (e.g., `spatialFolds.r`, `modelTraining.r`).
 
 ## Package preferences
 - **Plotting:** Use base `R` `plot()` functions unless otherwise advised. Ensure all plots include informative labels (`labs()`) and consistent themes.
@@ -24,10 +24,10 @@ applyTo: '**/.r'
 - **Documentation:** Use `roxygen2` syntax for all functions, including `@param`, `@returns`, and `@examples`.
 
 ## Naming Conventions
-- **Case**: Use snake_case for component names, interfaces, and type aliases
-- **Variables and Functions**: Use snake_case for variables, functions, and methods
+- **Case**: Use camelCase for component names, interfaces, and type aliases
+- **Variables and Functions**: Use camelCase for variables, functions, and methods
 - **Private Members**: Prefix private class members with a dot (.)
-- **Constants**: Use snake_case for constants
+- **Constants**: Use camelCase for constants
 
 ## Style
 - **Chaining:** Do not use the pipe (|) operator for chaining operations; instead, use nested function calls.
