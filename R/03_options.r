@@ -19,7 +19,9 @@
 #'
 #' Options include:
 #'
-#' * `grassDir` (character): The folder in which **GRASS** is installed on your computer. You must set this option to run most **fasterRaster** functions. Depending on your operating system, your install directory will look something like this:
+#' * `grassDir` (character): The folder in which **GRASS** is installed on your computer. You must set this option to run most **fasterRaster** functions. Depending on your operating system and how you installed **GRASS**, your install directory will vary. If you installed **GRASS** using the **OSGeo** installer (all versions >= 8.5), it may look like:
+#'     * Windows: `"C:/OSGeo4W/apps/grass/grass85"`
+#' But if you installed it using a standalone installer (possible for versions <= 8.4), it may look like:
 #'     * Windows: `"C:/Program Files/GRASS GIS 8.4"`
 #'     * Mac OS: `"/Applications/GRASS-8.4.app/Contents/Resources"`
 #'     * Linux: `"/usr/local/grass"`

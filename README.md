@@ -54,11 +54,16 @@ library(fasterRaster)
 
 faster(grassDir = grassDir)
 ```
-where `grassDir` is one of the following, depending on your operating system:
+where `grassDir` is one of the following, depending on your operating system and how you installed `GRASS`. On Windows, if you used the OSGeo installer (all versions >=8.5), then the path should look something like this:
+```
+grassDir = "C:/OSGeo4W/apps/grass/grass85" # Windows
+```
+On other operating systems, or on Windows if you used the standalone installer, it will look something like this:
 ```
 grassDir <- "C:/Program Files/GRASS GIS 8.4" # Windows
 grassDir <- "/Applications/GRASS-8.4.app/Contents/Resources" # Mac OS
 grassDir <- "/usr/local/grass" # Linux
+grassDir <- "/usr/local/grass84" # Linux with version number
 ```
 You can now start using `GRASS` via `fasterRaster`.
 
