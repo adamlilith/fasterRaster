@@ -59,7 +59,7 @@ plot(coastBMedian, col = "blue", pch = 3, add = TRUE)
 legend("bottomright",
    legend = c("mean", "median", "bmedian"),
    col = c("red", "green", "blue"),
-   pch = c(16, 2, 1),
+   pch = c(16, 2, 3),
    xpd = NA
 )
 
@@ -69,8 +69,8 @@ legend("bottomright",
 madElev <- fastData("madElev")
 elev <- fast(madElev)
 
-# Create clumps of similarly-valued cells
-clumps <- clump(elev, minDiff = 0.01, minClumpSize = 1000)
+# Create clumps of same-valued cells
+clumps <- clump(elev, minDiff = 0, minClumpSize = 1000)
 
 # Centroids:
 clumpCents <- centroids(clumps)
