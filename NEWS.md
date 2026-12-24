@@ -1,3 +1,6 @@
+# fasterRaster 8.5.1.X (2026-XX-XX)
+o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
+
 # fasterRaster 8.4.1.3 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  
 o Hidden function `.startGRASS()`, adapted from `initGRASS()` in the **rgrass** package, starts **GRASS**. On Windows, it can use OSGeo4W and QGIS installations of **GRASS** from any **R** session. It also defines the resource folders needed by upcoming versions of **GRASS**.  
