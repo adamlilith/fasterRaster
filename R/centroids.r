@@ -131,7 +131,7 @@ methods::setMethod(
 				data.table::data.table(
 					clump = line[1L],
 					x = line[5L],
-					y = line[7L],
+					y = line[6L],
 					numberOfCells = line[4L],
 					meanCellValue = line[2L],
 					clumpSum = line[3L]
