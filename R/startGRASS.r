@@ -1,6 +1,6 @@
-# The functions in this file are adapted from `initGRASS()` and its helper functions in the rgrass package by Roger Bivand, Steven Pawley, and others (GPL >= 2; https://github.com/osgeo/rgrass). The copy was made from commit 5e04a74 of https://github.com/adamlilith/rgrass, which can start OSGeo4W and QGIS installations of GRASS on Windows from any R session. The released version of rgrass cannot do this.
+# The functions in this file are adapted from `initGRASS()` and its helper functions in the rgrass package by Roger Bivand, Steven Pawley, and others (GPL >= 2; https://github.com/osgeo/rgrass). The copy was made from commit 5e04a74 of https://github.com/adamlilith/rgrass, which can start OSGeo4W and QGIS installations of GRASS on Windows from any R session. At the time of creation, the released version of **rgrass** cannot do this.
 
-#' Start a "GRASS" session
+#' Start a GRASS session
 #'
 #' @description This is a version of [rgrass::initGRASS()] for use inside **fasterRaster**. It defines the environment variables used by **GRASS**, writes the "GISRC" file, and creates the **GRASS** "project"/"location" and "mapset" if they do not exist.
 #'
