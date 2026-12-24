@@ -78,12 +78,7 @@ methods::setMethod(
 		}
 
 		ex <- paste0(ex, ")")
-
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 
 	} # next raster
 
@@ -94,11 +89,7 @@ methods::setMethod(
 	# 	for (i in seq_len(nLayers)) {
 
 	# 		ex <- paste0(srcs[i], " = if(isnull(", sources(x)[i], "), null(), ", srcsIn[i], ")")
-	# 		rgrass::execGRASS(
-	# 			cmd = "r.mapcalc",
-	# 			expression = ex,
-	# 			flags = c(.quiet(), "overwrite")
-	# 		)
+	# 		.r.mapcalc(ex = ex)
 
 	# 	}
 	
@@ -205,11 +196,7 @@ methods::setMethod(
 
 		}
 		
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 		
 	} # next raster
 
@@ -259,12 +246,7 @@ methods::setMethod(
 		}
 
 		ex <- paste0(ex, ",1,0))")
-
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 	
 	} # next raster
 

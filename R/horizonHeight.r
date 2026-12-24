@@ -1,6 +1,6 @@
 #' Horizon height
 #'
-#' @description `horizonHeight()` uses a raster representing elevation to calculate the height of the horizon in a particular direction from each cell on a raster. Height is expressed in radians or degrees from the horizontal.
+#' @description `horizonHeight()` uses a raster representing elevation to calculate the height of the horizon in a particular direction from each cell on a raster. Height is expressed in radians or degrees from the horizontal. Note that setting `faster(cores)` can speed up processing.
 #'
 #' @param x A `GRaster`.
 #'
@@ -65,6 +65,7 @@ methods::setMethod(
 	
 	if (units == "degrees") args$flags <- c(args$flags, "d")
 	if (!is.null(maxDist)) args$maxdistance <- maxDist
+	if (grassInfo("versionNumber") >= 8.5) args$nprocs <- faster("cores")
 
 	.locationRestore(x)
 	.region(x)

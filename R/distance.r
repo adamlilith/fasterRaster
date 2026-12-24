@@ -85,11 +85,8 @@ methods::setMethod(
 		
 		src <- .makeSourceName("r_mapcalc", "raster") # note: redefining "src"
 		ex <- paste0(src, " = if(", sources(x), " == ", target, ", 1, null())")
-  		rgrass::execGRASS(
-			"r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+
+		.r.mapcalc(ex)
 		
 		fillNA <- !fillNA
 		

@@ -67,7 +67,7 @@ methods::setMethod(
 
 			thisSrc <- .makeSourceName("r_mapcalc", "raster")
 			ex <- paste0(thisSrc, " = if(", src[i], " == ", value, ", ", value, ", null())")
-			rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 		
 		}
 
@@ -110,8 +110,8 @@ methods::setMethod(
 					thisValue <- freqs$value[j]
 					matchSrc <- .makeSourceName("r_mapcalc", "raster")
 					ex <- paste0(matchSrc, " = if(", src[i], " == ", thisValue, ", 1, null())")
-					do.call(rgrass::execGRASS, args = list(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite")))
-
+					.r.mapcalc(ex = ex)
+					
 					args <- list(
 						cmd = "r.univar",
 						flags = c("r", .quiet()),

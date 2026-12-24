@@ -64,7 +64,7 @@ methods::setMethod(
 			ex <- paste0(srcs[i], " = ", fun, "()")
 
 		}
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 	}
 	makeGRaster(srcs, fun)

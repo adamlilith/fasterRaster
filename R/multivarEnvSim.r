@@ -159,14 +159,14 @@ methods::setMethod(
 
 		ex <- paste0(srcs[i], " = if(", ySrc," >= ", thisMedian, ", 1 - ((", ySrc, " - ", thisMedian, ") / ", medianToMax, "), 1 - ((", thisMedian, " - ", ySrc, ") / ", medianToMin, "))")
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 	
 	}
 
 	### MESS values across all variables
 	srcOverall <- .makeSourceName("mess_r_mapcalc", "raster")
 	ex <- paste0(srcOverall, " = min(", paste(srcs, collapse = ","),")")
-	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex = ex)
 
 	### most different variable
 	srcMostDiffFrom0 <- .makeSourceName("mess_r_series", "raster")
@@ -183,7 +183,7 @@ methods::setMethod(
 	# add 1 bc "r.series::min_raster" returns 0 for the first raster
 	srcMostDiffFrom1 <- .makeSourceName("mess_r_mapcalc", "raster")
 	ex <- paste0(srcMostDiffFrom1, " = int(", srcMostDiffFrom0, " + 1)")
-	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex = ex)
 
 	mostDiffLevels <- data.table::data.table(value = 1L:nLayers, layer = names(proj))
 	levs <- vector(mode = "list", length = nLayers + 2)

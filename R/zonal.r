@@ -157,11 +157,7 @@ methods::setMethod(
 		
 			ex <- paste0(srcs[j], " = if (", z, " == ", zones[j], ", ", x[i], ", null())")
 		
-			rgrass::execGRASS(
-				cmd = "r.mapcalc",
-				expression = ex,
-				flags = c(.quiet(), "overwrite")
-			)
+			.r.mapcalc(ex = ex)
 
 			thisOut <- .global(x = srcs[j], fun = fun, probs = probs)
 

@@ -349,7 +349,7 @@ methods::setMethod(
 			
 			}
 
-			rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
 
 		}
 
@@ -437,11 +437,7 @@ methods::setMethod(
 			
 			}
 
-			rgrass::execGRASS(
-				cmd = "r.mapcalc",
-				expression = ex,
-				flags = c(.quiet(), "overwrite")
-			)
+			.r.mapcalc(ex)
 
 		}
 

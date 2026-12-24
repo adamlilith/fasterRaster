@@ -126,7 +126,7 @@ methods::setMethod(
 			srcIn <- srcs[i]
 			srcs[i] <- .makeSourceName("aggregate_int", "raster")
 			ex <- paste0(srcs[i], " = int(", srcIn, ")")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
 			
 		}
 

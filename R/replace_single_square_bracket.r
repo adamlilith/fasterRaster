@@ -45,12 +45,7 @@ setMethod(
 	for (count in seq_len(nLayers)) {
 
 		ex <- paste0(srcs[count], " = ", value)
-
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 
 	} # next raster
 	makeGRaster(srcs, names(x))
@@ -107,12 +102,7 @@ setMethod(
 		} else {
 			ex <- paste0(srcs[count], " = ", value)
 		}
-
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 
 	} # next raster
 	makeGRaster(srcs, names(x))

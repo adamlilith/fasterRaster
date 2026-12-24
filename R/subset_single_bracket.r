@@ -351,7 +351,7 @@ methods::setMethod(
 		if (!(.minVal(i)[count] %in% c(NA, 0, 1)) & !(.maxVal(i)[count] %in% c(NA, 0, 1))) stop("The GRaster in `i` must 0, 1, or NA values.")
 
 		ex <- paste0(srcs[count], " = if(", sources(i)[count], " == 1, ", sources(x)[count], ", 0)")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 	
 	}
 	makeGRaster(srcs, names(x), levels = cats(x), ac = activeCats(x))

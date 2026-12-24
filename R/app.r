@@ -53,7 +53,7 @@
 methods::setMethod(
     f = "app",
     signature = c(x = "GRaster"),
-    function(x, fun, datatype = "auto", seed = NULL) {
+    function(x, fun, datatype = "auto", seed = NULL) {    
 
     fun <- trimws(fun)
     if (substr(fun, 1L, 2L) != "=") fun <- paste0("= ", substr(fun, 2L, nchar(fun)))
@@ -118,17 +118,19 @@ methods::setMethod(
     src <- .makeSourceName("app", "raster")
     fun <- paste(src, fun)
 
-    args <- list(
-        cmd = "r.mapcalc",
-        expression = fun,
-        flags = c(.quiet(), "overwrite"),
-        intern = TRUE
-    )
+	args <- list(
+		cmd = "r.mapcalc",
+		expression = fun,
+		flags = c(.quiet(), "overwrite")
+	)
+	if (grassInfo("versionNumber") >= 8.5) args$nprocs <- faster("cores")
+
     if (is.null(seed)) {
 		args$flags <- c(args$flags, "s")
 	} else {
 		args$seed <- seed
 	}
+
     do.call(rgrass::execGRASS, args = args)
     makeGRaster(src, "layer")
 

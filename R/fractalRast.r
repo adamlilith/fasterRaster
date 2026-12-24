@@ -55,11 +55,7 @@ methods::setMethod(
 
         ex <- paste0(srcs[i], " = ", mu[i], " + ", sigma[i], " * (", srcFracts[i], " - ", xmu, ") / ", xsigma)
 
-        rgrass::execGRASS(
-            "r.mapcalc",
-            expression = ex,
-            flags = c(.quiet(), "overwrite")
-        )
+        .r.mapcalc(ex)
 
     } # next raster
     

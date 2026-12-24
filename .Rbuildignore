@@ -18,6 +18,6 @@ CODE_OF_CONDUCT.md
 ^\.github$
 ^\vignettes\^junk
 junk
-*.code-workspace
+^.*\.code-workspace$
 ^doc$
 ^Meta$

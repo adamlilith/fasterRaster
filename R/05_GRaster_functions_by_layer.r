@@ -58,11 +58,7 @@ setMethod(
 	for (i in seq_len(nlyr(x))) {
 	
 		ex <- paste0(srcs[i], " = int(if(isnull(", sources(x)[i], "), 1, 0))")
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 	
 	}
 	makeGRaster(srcs, names(x))
@@ -89,17 +85,9 @@ methods::setMethod(
 		} else {
    			paste0(srcs[i], " = int(if(isnull(", sources(x)[i], "), 0, 1))")
 		}
-		# ex <- if (falseNA) {
-		# 	paste0(srcs[i], " = int(if(isnull(", sources(x)[i], "), 1, null()))")
-		# } else {
-   		# 	paste0(srcs[i], " = int(if(isnull(", sources(x)[i], "), 1, 0))")
-		# }
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
-	
+
+		.r.mapcalc(ex)
+
 	}
 	makeGRaster(srcs, names(x))
 
@@ -244,12 +232,8 @@ setMethod(
 	for (i in seq_len(nlyr(x))) {
 
 		ex <- paste0(srcs[i], " = log(", sources(x)[i], " + 1)")
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
-
+		.r.mapcalc(ex)
+	
 	}
 	makeGRaster(srcs, names(x))
 		
@@ -271,11 +255,7 @@ setMethod(
 	for (i in seq_len(nlyr(x))) {
 
 		ex <- paste0(srcs[i], " = log(", sources(x)[i], " + 1, 10)")
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 	}
 	makeGRaster(srcs, names(x))
@@ -397,12 +377,8 @@ setMethod(
 	for (i in 1L:nlyr(x)) {
 	
   		ex <- paste0(srcs[i], " = ", fx, "(", prec, "(", sources(x)[i], ") * 180 / ", pi, ")")
-		rgrass::execGRASS(
-			"r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
-		
+		.r.mapcalc(ex)
+
 	}
 	makeGRaster(srcs, names = names(x))
 
@@ -423,11 +399,8 @@ setMethod(
 	for (i in 1L:nlyr(x)) {
 	
 		ex <- paste0(srcs[i], " = ", fx, "(", prec, "(", sources(x)[i], ") * ", pi, " / 180)")
-		rgrass::execGRASS(
-			"r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
+
 	}
 
 	makeGRaster(srcs, names = names(x))
@@ -451,13 +424,8 @@ setMethod(
 	for (i in seq_len(nLayers)) {
 	
 		ex <- paste0(srcs[i], " = ", fx, "(", prec, "(", sources(x)[i], "))")
+		.r.mapcalc(ex)
 
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
-		
 	}
 	makeGRaster(srcs, names = names(x))
 
@@ -481,12 +449,8 @@ setMethod(
 	for (i in seq_len(nLayers)) {
 	
 		ex <- paste0(srcs[i], " = ", fx, "(", prec, "(", sources(x)[i], "), ", y, ")")
+		.r.mapcalc(ex)
 
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
 	}
 	makeGRaster(srcs, names = names(x))
 

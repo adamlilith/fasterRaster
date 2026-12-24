@@ -4,12 +4,12 @@
 \alias{.backdoor}
 \title{Setup fasterRaster for ABS}
 \usage{
-.backdoor(start = FALSE, ver = "84")
+.backdoor(ver = 8.5, start = FALSE)
 }
 \arguments{
-\item{start}{Logical: If \code{TRUE}, start the \strong{GRASS} session by creating the \code{madElev} \code{GRaster}.}
+\item{ver}{Numeric: \strong{GRASS} version 8.4, 8.5, etc.}
 
-\item{ver}{Character: \strong{GRASS}: e.g., "83" or "84".}
+\item{start}{Logical: If \code{TRUE}, start the \strong{GRASS} session by creating the \code{madElev} \code{GRaster}.}
 }
 \value{
 \code{TRUE} (invisibly).

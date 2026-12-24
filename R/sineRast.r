@@ -112,7 +112,7 @@ methods::setMethod(
 			}
 
 		}
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 		# mask
 		if (!is.null(mask)) {

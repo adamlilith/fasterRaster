@@ -1,6 +1,6 @@
 #' BIOCLIM rasters
 #'
-#' @description The BIOCLIM set of bioclimatic variables were created for modeling species' geographic distributions (Booth et al. 2014). This function can create the "standard" 19 set of variables, plus several more from an "extended" set.
+#' @description The BIOCLIM set of bioclimatic variables were created for modeling species' geographic distributions (Booth et al. 2014). This function can create the "standard" 19 set of variables, plus several more from an "extended" set. Note that setting `faster(cores = N)` (default `N` is 2) can speed up processing if `N` can be >2.
 #'
 #' "Classic" set of BIOCLIM variables (Booth et al. 2014):
 #' The units reported below assume that input rasters are in mm (precipitation) and deg C (temperature), and that each raster represents a month (but other time units are allowed, with corresponding changes to the temporal units assumed below).
@@ -181,7 +181,7 @@ methods::setMethod(
 		for (i in seq_len(nLayers)) {
 
 			ex <- paste0(tmean[i], " = (", tmin[i], " + ", tmax[i], ") / 2")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
 
 		}
 		on.exit(.rm(tmean, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
@@ -238,7 +238,7 @@ methods::setMethod(
 		on.exit(.rm(bio53Minus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio53, " = ", bio53Minus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		# vector of warmest quarters
 		warmestQuarters <- .freq(bio53, dtype = "CELL", digits = NA, bins = NA)
@@ -273,7 +273,7 @@ methods::setMethod(
 		on.exit(.rm(bio54Plus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio54, " = ", bio54Plus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		# get vector of all coldest quarters
 		coldestQuarters <- .freq(bio54, dtype = "CELL", digits = NA, bins = NA)
@@ -309,7 +309,7 @@ methods::setMethod(
 
 		# increment index (first is 0)
 		ex <- paste0(bio55, " = ", bio55Plus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		# get vector of all wettest quarters
 		wettestQuarters <- .freq(bio55, dtype = "CELL", digits = NA, bins = NA)
@@ -344,7 +344,7 @@ methods::setMethod(
 		on.exit(.rm(bio56Plus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio56, " = ", bio56Plus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		# get vector of all driest quarters
 		driestQuarters <- .freq(bio56, dtype = "CELL", digits = NA, bins = NA)
@@ -416,7 +416,7 @@ methods::setMethod(
 
 		on.exit(.rm(c(meanMaxSrc, meanMinSrc), type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		if (2 %in% bios) {
 			out <- c(out, bio2)
@@ -484,7 +484,7 @@ methods::setMethod(
 		bio7 <- .makeSourceName("r_mapcalc", "raster", n = 1L, name = "bio7")
 		ex <- paste0(bio7, " = ", bio5, " - ", bio6)
 		
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		if (7 %in% bios) {
 			out <- c(out, bio7)
@@ -506,7 +506,7 @@ methods::setMethod(
 		
 		ex <- paste0(bio3, " = 100 * ", bio2, " / ", bio7)
 		
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio3)
 		names(out)[length(out)] <- "bio3"
@@ -542,7 +542,8 @@ methods::setMethod(
 
 			ex <- paste0(bio4, " = 100 * sqrt((", nLayers, " * (", srcIn, "^2)) / (", nLayers, " - 1))")
 			
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
+
 			on.exit(.rm(c(srcIn), type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 		
 		}
@@ -567,7 +568,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(wettestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio8)
 		names(out)[length(out)] <- "bio8"
@@ -589,7 +590,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(driestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio9)
 		names(out)[length(out)] <- "bio9"
@@ -611,7 +612,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio10)
 		names(out)[length(out)] <- "bio10"
@@ -633,7 +634,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(coldestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio11)
 		names(out)[length(out)] <- "bio11"
@@ -726,8 +727,11 @@ methods::setMethod(
 
 			pptDeltaSrc <- .makeSourceName("bioclims", "raster", nLayers)
 			for (i in seq_along(ppt)) {
+
 				ex <- paste0(pptDeltaSrc[i], " = ", ppt[i], " + ", pptDelta)
-				rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+				.r.mapcalc(ex)
+
 			}
 
 			tasks <- tasks + 1
@@ -759,7 +763,8 @@ methods::setMethod(
 			sdSrc <- .makeSourceName("r_mapcalc", "raster", n = 1L)
 
 			ex <- paste0(sdSrc, " = sqrt((", nLayers, " * (", sdSrcIn, "^2)) / (", nLayers, " - 1))")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+			.r.mapcalc(ex)
 		
 			on.exit(.rm(c(sdSrcIn), type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
@@ -782,7 +787,7 @@ methods::setMethod(
 		bio15 <- .makeSourceName("r_mapcalc", "raster", name = "bio15")
 		
 		ex <- paste0(bio15, " = 100 * ", sdSrc, " / ", meanSrc)
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio15)
 		names(out)[length(out)] <- "bio15"
@@ -804,7 +809,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(wettestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio16)
 		names(out)[length(out)] <- "bio16"
@@ -826,7 +831,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste0(rep(")", length(driestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio17)
 		names(out)[length(out)] <- "bio17"
@@ -848,7 +853,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters) - 1L), collapse = ""), ")")
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio18)
 		names(out)[length(out)] <- "bio18"
@@ -870,7 +875,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(coldestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio19)
 		names(out)[length(out)] <- "bio19"
@@ -900,7 +905,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(coldestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio41)
 		names(out)[length(out)] <- "bio41"
@@ -929,7 +934,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio42)
 		names(out)[length(out)] <- "bio42"
@@ -958,7 +963,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(coldestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio43)
 		names(out)[length(out)] <- "bio43"
@@ -986,7 +991,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio44)
 		names(out)[length(out)] <- "bio44"
@@ -1014,7 +1019,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio45)
 		names(out)[length(out)] <- "bio45"
@@ -1042,7 +1047,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio46)
 		names(out)[length(out)] <- "bio46"
@@ -1070,7 +1075,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio47)
 		names(out)[length(out)] <- "bio47"
@@ -1098,7 +1103,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, "null()", paste(rep(")", length(warmestQuarters)), collapse = ""))
 
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio48)
 		names(out)[length(out)] <- "bio48"
@@ -1113,7 +1118,8 @@ methods::setMethod(
 
 		bio49 <- .makeSourceName("bioclims_bio49", "raster")
 		bio49Minus1 <- .makeSourceName("bioclims_bio49Minus1", "raster")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		rgrass::execGRASS(
 			"r.series",
@@ -1128,7 +1134,7 @@ methods::setMethod(
 		on.exit(.rm(bio49Minus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio49, " = ", bio49Minus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio49)
 		names(out)[length(out)] <- "bio49"
@@ -1143,7 +1149,8 @@ methods::setMethod(
 
 		bio50 <- .makeSourceName("bioclims_bio50", "raster")
 		bio50Minus1 <- .makeSourceName("bioclims_bio50Minus1", "raster")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		rgrass::execGRASS(
 			"r.series",
@@ -1158,7 +1165,8 @@ methods::setMethod(
 		on.exit(.rm(bio50Minus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio50, " = ", bio50Minus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		out <- c(out, bio50)
 		names(out)[length(out)] <- "bio50"
@@ -1173,7 +1181,8 @@ methods::setMethod(
 
 		bio51 <- .makeSourceName("bioclims_bio51", "raster")
 		bio51Minus1 <- .makeSourceName("bioclims_bio51Minus1", "raster")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		rgrass::execGRASS(
 			"r.series",
@@ -1188,7 +1197,7 @@ methods::setMethod(
 		on.exit(.rm(bio51Minus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio51, " = ", bio51Minus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio51)
 		names(out)[length(out)] <- "bio51"
@@ -1203,7 +1212,7 @@ methods::setMethod(
 
 		bio52 <- .makeSourceName("bioclims_bio52", "raster")
 		bio52Minus1 <- .makeSourceName("bioclims_bio52Minus1", "raster")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		rgrass::execGRASS(
 			"r.series",
@@ -1218,7 +1227,7 @@ methods::setMethod(
 		on.exit(.rm(bio52Minus1, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
 		ex <- paste0(bio52, " = ", bio52Minus1, " + 1")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
 		out <- c(out, bio52)
 		names(out)[length(out)] <- "bio52"
@@ -1237,7 +1246,8 @@ methods::setMethod(
 
 			iNext <- if (i == nLayers) { 1L } else { i + 1L }
 			ex <- paste0(deltaTmeanSrcs[i], " = ", tmean[i], " - ", tmean[iNext])
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+			.r.mapcalc(ex)
 
 		}
 		on.exit(.rm(deltaTmeanSrcs, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
@@ -1283,7 +1293,7 @@ methods::setMethod(
 
 			bio58 <- .makeSourceName("bioclims_bio58", "raster")
 			ex <- paste0(bio58, " = -1 * ", src)
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
 
 			out <- c(out, bio58)
 			names(out)[length(out)] <- "bio58"
@@ -1304,7 +1314,8 @@ methods::setMethod(
 
 			iNext <- if (i == nLayers) { 1L } else { i + 1L }
 			ex <- paste0(deltaPptSrcs[i], " = ", ppt[i], " - ", ppt[iNext])
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
+
 		}
 		on.exit(.rm(deltaPptSrcs, type = "raster", warn = FALSE, verify = FALSE), add = TRUE)
 
@@ -1349,7 +1360,7 @@ methods::setMethod(
 
 			bio60 <- .makeSourceName("bioclims_bio60", "raster")
 			ex <- paste0(bio60, " = -1 * ", src)
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex)
 
 			out <- c(out, bio60)
 			names(out)[length(out)] <- "bio60"

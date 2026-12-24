@@ -53,7 +53,7 @@ methods::setMethod(
 		
 			maskSrc <- .makeSourceName("r_grow", "raster")
 
-			rgrass::execGRASS(
+			args <- list(
 				cmd = "r.grow",
 				input = sources(x)[i],
 				output = maskSrc,
@@ -63,6 +63,8 @@ methods::setMethod(
 				new = 1,
 				flags = c(.quiet(), "overwrite")
 			)
+			if (grassInfo("versionNumber") >= 8.5) args$nprocs <- faster("cores")
+			do.call(rgrass::execGRASS, args = args)
 
 			rgrass::execGRASS(
 				cmd = "r.mask",
@@ -107,11 +109,7 @@ methods::setMethod(
 
 			}
 
-			rgrass::execGRASS(
-				cmd = "r.mapcalc",
-				expression = ex,
-				flags = c(.quiet(), "overwrite")
-			)
+			.r.mapcalc(ex)
 
 			.rm(srcIn, type = "raster", warn = FALSE)
 		

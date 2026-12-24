@@ -183,7 +183,7 @@ methods::setMethod(
 		}
 
 		ex <- paste0(ex, paste(rep(")", length(thisFrom)), collapse = ""))
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 	
 	}
 	makeGRaster(srcs, names = names(x), levels = levs)

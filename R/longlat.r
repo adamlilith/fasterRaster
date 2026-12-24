@@ -58,11 +58,11 @@ methods::setMethod(
     
         # longitude
         ex <- paste0(srcs[1L], " = col(", src, ")")
-        rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+        .r.mapcalc(ex = ex)
     
         # latitude
         ex <- paste0(srcs[2L], " = row(", src, ")")
-        rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+        .r.mapcalc(ex = ex)
     
     }
     srcs

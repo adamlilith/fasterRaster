@@ -118,14 +118,7 @@ methods::setMethod(
             gnTrunc <- .makeSourceName("truncated", "rast")
             ex <- paste0(gnTrunc, " = if(", sources(x)[i], " < ", lowerFrom, ", ", lowerFrom, ", if(", sources(x)[i], " > ", upperFrom, ", ", upperFrom, ", ", sources(x)[i], "))")
 
-            args <- list(
-                cmd = "r.mapcalc",
-                expression = ex,
-                flags = c(.quiet(), "overwrite"),
-                intern = TRUE
-            )
-
-            do.call(rgrass::execGRASS, args=args)
+            .r.mapcalc(ex = ex)
 
         } else {
             gnTrunc <- sources(x)[i]
@@ -135,14 +128,7 @@ methods::setMethod(
         scale <- (maxv - minv) / (upperFrom - lowerFrom)
         ex <- paste0(src, " = ", minv, " + (", scale, " * (", gnTrunc, " - ", lowerFrom, "))")
         
-        args <- list(
-            cmd = "r.mapcalc",
-            expression = ex,
-            flags = c(.quiet(), "overwrite"),
-            intern = TRUE
-        )
-
-        do.call(rgrass::execGRASS, args=args)
+        .r.mapcalc(ex = ex)
 
         this <- makeGRaster(src, names(x)[i])
         if (i == 1L) {

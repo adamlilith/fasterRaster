@@ -47,8 +47,7 @@ methods::setMethod(
         args <- list(
             cmd = "r.mapcalc",
             expression = ex,
-            flags = c(.quiet(), "overwrite"),
-            intern = TRUE
+            flags = c(.quiet(), "overwrite")
         )
 
         if (!is.null(seed)) {

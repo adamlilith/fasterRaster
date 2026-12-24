@@ -152,7 +152,7 @@ methods::setMethod(
 		}
 		ex <- paste0(ex, paste(rep(")", j), collapse = ""))
 		
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 		
 		# create levels table
 		if (!is.na(right)) {

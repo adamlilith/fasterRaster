@@ -325,7 +325,8 @@ methods::setMethod(
 		srcIn <- sources(x)[i]
 		srcXZeros <- .makeSourceName("fragmentation_xSansNAs", "raster")
 		ex <- paste0(srcXZeros, " = if(isnull(", srcIn, "), 0, ", srcIn, ")")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		created <- c(created, srcXZeros)
 
@@ -348,15 +349,18 @@ methods::setMethod(
 
 			# sum of pairs of cells
 			ex <- paste0(srcConnectivities[j], " = ", srcXZeros, "[", y1, ",", x1, "]+", srcXZeros, "[", y2, ",", x2, "]")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+			.r.mapcalc(ex)
 
 			# does either cell in a pair have habitat?
 			ex <- paste0(srcEither[j], " = if(", srcConnectivities[j], ">= 1)")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+			.r.mapcalc(ex)
 
 			# do both cells have habitat?
 			ex <- paste0(srcBoth[j], " = if(", srcConnectivities[j], "==2)")
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+			.r.mapcalc(ex)
 
 		}
 		created <- c(created, srcConnectivities, srcEither, srcBoth)
@@ -366,7 +370,8 @@ methods::setMethod(
 		if (verbose | faster("verbose")) utils::setTxtProgressBar(pb, steps)
 		srcNumEithers <- .makeSourceName("fragmentation_sum_eithers", "raster")
 		ex <- paste0(srcNumEithers, " = ", paste(srcEither, collapse = "+"))
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		created <- c(created, srcNumEithers)
 
@@ -375,7 +380,8 @@ methods::setMethod(
 		if (verbose | faster("verbose")) utils::setTxtProgressBar(pb, steps)
 		srcNumBoths <- .makeSourceName("fragmentation_sum_both", "raster")
 		ex <- paste0(srcNumBoths, " = ", paste(srcBoth, collapse = " + "))
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		created <- c(created, srcNumBoths)
 
@@ -384,7 +390,8 @@ methods::setMethod(
 		if (verbose | faster("verbose")) utils::setTxtProgressBar(pb, steps)
 		srcPff <- .makeSourceName("fragmentation_pff", "raster")
 		ex <- paste0(srcPff, " = double(", srcNumBoths, ") / double(", srcNumEithers, ")")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		created <- c(created, srcPff)
 
@@ -410,7 +417,8 @@ methods::setMethod(
 		if (verbose | faster("verbose")) utils::setTxtProgressBar(pb, steps)
 		srcDelta <- .makeSourceName("fragmentation_delta", "raster")
 		ex <- paste0(srcDelta, " = ", srcPf, " - ", srcPff)
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		created <- c(created, srcDelta)
 
@@ -440,7 +448,8 @@ methods::setMethod(
 		
 		steps <- steps + 1
 		if (verbose | faster("verbose")) utils::setTxtProgressBar(pb, steps)
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 		# ex <- paste0(src, " = ",
 		# 	"if (pf == 0, 0,
@@ -464,13 +473,14 @@ methods::setMethod(
 		# 	# multiply by focal habitat (1)/non-focal habitat (0 or NA)
 		# 	srcMask <- .makeSourceName("fragmentation_mask", "raster")
 		# 	ex <- paste0(srcMask, " = if (", srcIn, " == 1, 1, null())")
-		# 	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		# .r.mapcalc(ex)
 
 		# 	srcIn <- src
 		# 	src <- .makeSourceName("fragmentation_class_masked")
 		# 	ex <- paste0(src, " = ", srcIn, " * ", srcMask)
-		# 	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
-			
+		# .r.mapcalc(ex)
+
 		# 	# make mask, copy with mask in place, remove mask
 		# 	# # rgrass::execGRASS(cmd = "r.mask", raster = srcIn, flags = c(.quiet(), "overwrite"))
 		# 	# # src <- .copyGRaster(src, topo = topology(x)[i], reshapeRegion = FALSE)
@@ -482,7 +492,7 @@ methods::setMethod(
 		# 	srcIn <- src
 		# 	src <- .makeSourceName("fragmentation_mask_NAs", "raster")
 		# 	ex <- paste0(src, " = if(isnull(", sources(x)[i], "), null(), ", srcIn, ")")
-		# 	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		# 	.r.mapcalc(ex)
 
 		# }
 

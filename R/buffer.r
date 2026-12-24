@@ -91,6 +91,7 @@ methods::setMethod(
 				new = 1,
 				flags = c(.quiet(), "overwrite")
 			)
+			if (grassInfo("versionNumber") >= 8.5) args$nprocs <- faster("cores")
 		
 		### buffering by distance
 		} else {
@@ -116,7 +117,9 @@ methods::setMethod(
 		} else {
 			paste0(src, " = if(", srcBuffer, " == 2, 1, 1)")
 		}
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags=c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
+
 		on.exit(.rm(srcBuffer, type = "raster", warn = FALSE), add = TRUE)
 		
 		if (nlyr(x) > 1L) {

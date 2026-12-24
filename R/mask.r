@@ -103,14 +103,7 @@ methods::setMethod(
             maskvalues <- paste(maskvalues, collapse = " | ")
 
             ex <- paste0(maskSrc, " = if(", maskvalues, ",1,null())")
-            
-            args <- list(
-                cmd = "r.mapcalc",
-                expression = ex,
-                flags = c(.quiet(), "overwrite")
-            )
-
-            do.call(rgrass::execGRASS, args = args)
+            .r.mapcalc(ex = ex)
 
         } else {
             maskSrc <- mask
@@ -150,7 +143,7 @@ methods::setMethod(
     # for (i in seq_len(n)) {
 
         # ex <- paste0(srcs[i], " = ", sources(x))
-        # rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"), intern = TRUE)
+        # .r.mapcalc(ex = ex)
 
     # }
 
@@ -163,12 +156,7 @@ methods::setMethod(
         for (i in seq_len(nLayers)) {
 
             ex <- paste0(srcsUpdate[i], " = if(!isnull(", srcs[i], "), ", updatevalue, ", null())")
-            
-            rgrass::execGRASS(
-                "r.mapcalc",
-                expression = ex,
-                flags = c(.quiet(), "overwrite")
-            )
+            .r.mapcalc(ex = ex)
 
         } # next raster
         srcs <- srcsUpdate

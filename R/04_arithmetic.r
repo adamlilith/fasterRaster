@@ -461,7 +461,7 @@ methods::setMethod(
 #' @noRd
 .genericArithRast <- function(name, src, ex) {
 
-	rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex)
 	makeGRaster(src, name)
 	
 }

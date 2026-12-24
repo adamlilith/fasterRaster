@@ -53,7 +53,7 @@ methods::setMethod(
 
         src <- .makeSourceName("as_raster_type", "rast")
         ex <- paste0(src, " = ", fx, "(", sources(x)[i], ")")
-        rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex)
 
         this <- makeGRaster(src, names(x)[i])
         if (i == 1L) {

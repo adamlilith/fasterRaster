@@ -105,7 +105,7 @@ setMethod(
 	srcs <- sources(x)
 	src <- .makeSourceName("prod", "rast")
 	ex <- paste0(src, " = ", paste0("(", srcs, ")", collapse = " * "))
-	rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex)
 	makeGRaster(src, "product")
 	
 	} # EOF
@@ -235,33 +235,20 @@ setMethod(
 		srcSS <- .makeSourceName("ss", "raster")
 		srcMean <- .genericMultiLayer(fx = "average", fxName = "mean", x = x, na.rm = na.rm, return = "source")
 		ex <- paste0(srcSS, " = ", paste0("(", sources(x), " - ", srcMean, ")^2", collapse=" + "))
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 		# N
 		srcCount <- .genericMultiLayer(fx = "count", fxName = "count", x = x, na.rm = na.rm, return = "source")
 		srcCountMinus1 <- .makeSourceName("nMinus1", "rast")
 		ex <- paste0(srcCountMinus1, " = ", srcCount, " - 1")
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 		# SD
 		prec <- .getPrec(x, NULL)
 
 		src <- .makeSourceName("sd", "rast")
 		ex <- paste0(src, " = ", prec, "(sqrt(", srcSS, " / ", srcCountMinus1, "))")
-		
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 		.rm(c(srcSS, srcCount), type = "raster", warn = FALSE)
 
@@ -295,33 +282,20 @@ setMethod(
 	srcSS <- .makeSourceName("ss", "rast")
 	srcMean <- .genericMultiLayer(fx = "average", fxName = "mean", x = x, na.rm = na.rm, return = "source")
 	ex <- paste0(srcSS, " = ", paste0("(", sources(x), " - ", srcMean, ")^2", collapse=" + "))
-	rgrass::execGRASS(
-		cmd = "r.mapcalc",
-		expression = ex,
-		flags = c(.quiet(), "overwrite")
-	)
+	.r.mapcalc(ex)
 
 	# N
 	srcCount <- .genericMultiLayer(fx = "count", fxName = "count", x = x, na.rm = na.rm, return = "source")
 	srcCountMinus1 <- .makeSourceName("nMinus1", "rast")
 	ex <- paste0(srcCountMinus1, " = ", srcCount, " - 1")
-	rgrass::execGRASS(
-		cmd = "r.mapcalc",
-		expression = ex,
-		flags = c(.quiet(), "overwrite")
-	)
+	.r.mapcalc(ex)
 
 	# variance
 	prec <- .getPrec(x, NULL)
 
 	src <- .makeSourceName("var", "rast")
 	ex <- paste0(src, " = ", prec, "(", srcSS, " / ", srcCountMinus1, ")")
-	
-	rgrass::execGRASS(
-		cmd = "r.mapcalc",
-		expression = ex,
-		flags = c(.quiet(), "overwrite")
-	)
+	.r.mapcalc(ex)
 	
 	.rm(c(srcSS, srcCount), type = "raster", warn = FALSE)
 	makeGRaster(src, "var")
@@ -440,7 +414,7 @@ setMethod(
 	ex <- paste0("if(isnull(", sources(x), "))")
 	ex <- paste(ex, collapse = " | ")
 	ex <- paste0(src, " = ", ex)
-	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex)
 	makeGRaster(src, "layer")
 
 	} # EOF
@@ -464,7 +438,7 @@ setMethod(
 	ex <- paste0("if(isnull(", sources(x), "))")
 	ex <- paste(ex, collapse = " & ")
 	ex <- paste0(src, " = ", ex)
-	rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	.r.mapcalc(ex)
 	makeGRaster(src, "layer")
 
 	} # EOF

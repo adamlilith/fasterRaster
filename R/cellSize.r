@@ -85,11 +85,7 @@ methods::setMethod(
 			paste0(srcs[i], " = area() * ", f)
 		}
 
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 	} # next raster layer
 

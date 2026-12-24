@@ -58,7 +58,7 @@
 A \code{GRaster} with one or more layers.
 }
 \description{
-The BIOCLIM set of bioclimatic variables were created for modeling species' geographic distributions (Booth et al. 2014). This function can create the "standard" 19 set of variables, plus several more from an "extended" set.
+The BIOCLIM set of bioclimatic variables were created for modeling species' geographic distributions (Booth et al. 2014). This function can create the "standard" 19 set of variables, plus several more from an "extended" set. Note that setting \code{faster(cores = N)} (default \code{N} is 2) can speed up processing if \code{N} can be >2.
 
 "Classic" set of BIOCLIM variables (Booth et al. 2014):
 The units reported below assume that input rasters are in mm (precipitation) and deg C (temperature), and that each raster represents a month (but other time units are allowed, with corresponding changes to the temporal units assumed below).

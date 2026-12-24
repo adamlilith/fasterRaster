@@ -269,11 +269,7 @@ methods::setMethod(
 			ex <- paste0(src, " = ", srcIn, " + ", ex)
 		}
 
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex = ex)
 
 	}
 
@@ -296,7 +292,7 @@ methods::setMethod(
 			stop("The ", link, " link function is not supported.")
 		}
 	
-		rgrass::execGRASS(cmd = "r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 	}
 

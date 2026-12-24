@@ -46,7 +46,7 @@ methods::setMethod(
 				ret <- if (retain) { sources(x)[i] } else { "null()"}
 				ex <- paste0(srcs[i], " = if(isnull(", sources(x)[i], "), ", value, ", ", ret, ")")
 			}
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 
 		}
 
@@ -60,7 +60,7 @@ methods::setMethod(
 		} else {
 			ex <- paste0(srcs, " = if(", paste("isnull(", sources(x), ")", collapse = " & ", sep = ""), ", ", value, ", null())")
 		}
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 	}
 	makeGRaster(srcs, names = nms)

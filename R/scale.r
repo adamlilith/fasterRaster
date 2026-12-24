@@ -104,7 +104,7 @@ methods::setMethod(
 				ex <- paste0(srcs[i], " = ", sources(x)[i], " / ", sigma)
 			}
 
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 		
 		} # next layer
 		out <- makeGRaster(srcs, names(x))
@@ -161,7 +161,7 @@ methods::setMethod(
 				ex <- paste0(srcs[i], " = ", sources(x)[i], " - ", mu)
 			}
 
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 		
 		} # next layer
 		out <- makeGRaster(srcs, names(x))
@@ -208,7 +208,7 @@ methods::setMethod(
 				ex <- paste0(srcs[i], " = ", sources(x)[i], " / ", sigma)
 			}
 
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 
 		} # next layer
 
@@ -254,7 +254,7 @@ methods::setMethod(
 			sigma <- scale[i]
 
 			ex <- paste0(srcs[i], " = (", sources(x)[i], " - ", mu, ") / ", sigma)
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 		
 		} # next layer
 		out <- makeGRaster(srcs, names(x))
@@ -339,13 +339,7 @@ methods::setMethod(
 		}
 
 		if (!is.null(ex)) {
-
-			rgrass::execGRASS(
-				cmd = "r.mapcalc",
-				expression = ex,
-				flags = c(.quiet(), "overwrite")
-			)
-
+			.r.mapcalc(ex = ex)
 		} else {
 			srcs[i] <- sources(x)[i]
 		}

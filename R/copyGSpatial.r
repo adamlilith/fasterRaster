@@ -119,11 +119,7 @@ methods::setMethod(
 
 		ex <- paste0(out[i], " = ", srcs[i])
 
-		rgrass::execGRASS(
-			cmd = "r.mapcalc",
-			expression = ex,
-			flags = c(.quiet(), "overwrite")
-		)
+		.r.mapcalc(ex)
 
 		# # NB g.copy does NOT respect regions or a MASK raster!!!		
 		# inOut <- paste0(srcs[i], ',', out[i])

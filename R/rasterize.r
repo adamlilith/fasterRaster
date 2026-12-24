@@ -143,7 +143,7 @@ methods::setMethod(
 			src <- .makeSourceName("rasterize_r_mapcalc", "vector")
 			ex <- paste0(src, " = if(isnull(", srcIn, "), ", background, ", ", srcIn, ")")
 
-			rgrass::execGRASS("r.mapcalc", expression  = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 			.rm(srcIn, type = "raster", warn = FALSE)
 
 			if (nrow(levels) > 0L) {

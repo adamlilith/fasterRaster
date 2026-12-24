@@ -87,7 +87,7 @@ methods::setMethod(
 					ex <- paste0(src, " = if((", iSrc, " == ", iValue, ") && (", jSrc, " == ", jValue, "), int(1), null())")
 
 					# mask to just cells that have the given values in both rasters
-					rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"), intern = TRUE)
+					.r.mapcalc(ex)
 
 					# count
 					args <- list(

@@ -272,7 +272,7 @@ methods::setMethod(
 					srcSS <- .makeSourceName("r_mapcalc", "rast")
 					ex <- paste0(srcSS, " = (", sources(x)[i], " - ", mean., ")^2")
 					
-					rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+					.r.mapcalc(ex = ex)
 				
 					args <- list(
 						cmd = "r.univar",
@@ -318,12 +318,7 @@ methods::setMethod(
 					srcSS <- .makeSourceName("r_mapcalc", "raster")
 					
 					ex <- paste0(srcSS, " = (", src[i], " - ", mean., ")^2")
-
-					rgrass::execGRASS(
-						cmd = "r.mapcalc",
-						expression = ex,
-						flags = c(.quiet(), "overwrite")
-					)
+					.r.mapcalc(ex = ex)
 
 					args <- list(
 						cmd = "r.univar",

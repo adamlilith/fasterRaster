@@ -67,7 +67,8 @@ methods::setMethod(
 		srcIn <- src
 		src <- .makeSourceName("flowPath_r_mapcalc", "raster")
 		ex <- paste0(src , " = ", return, " + (", srcIn, " * 0)")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+
+		.r.mapcalc(ex)
 
 	}
 

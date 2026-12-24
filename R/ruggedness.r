@@ -47,7 +47,7 @@ methods::setMethod(
 				"(", sources(x)[i], "[1, 0] - ", sources(x), ")^2 + ",
 				"(", sources(x)[i], "[1, 1] - ", sources(x), ")^2) / 8)")
 			
-			rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+			.r.mapcalc(ex = ex)
 
 		} else {
 		

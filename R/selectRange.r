@@ -37,14 +37,7 @@ methods::setMethod(
 		ex <- paste0(ex, " if(", yGname, " == ", i, ", ", xGnames[i], ",")
 	}
 	ex <- paste0(ex, " null()", paste(rep(")", nLayers), collapse = ""))
-
-	args <- list(
-		cmd = "r.mapcalc",
-		expression = ex,
-		flags = c(.quiet(), "overwrite"),
-		intern = TRUE
-	)
-	do.call(rgrass::execGRASS, args = args)
+	.r.mapcalc(ex = ex)
 
 	makeGRaster(src, "selectRange")
 

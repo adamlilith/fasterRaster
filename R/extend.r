@@ -169,13 +169,8 @@ methods::setMethod(
 
             ex <- paste0(src, " = if(col() <= ", y[1L], ", ", fill, ", if(col() > ncols() - ", y[2L], ", ", fill, ", if(row() <= ", y[4L], ", ", fill, ", if(row() > nrows() - ", y[3], ", ", fill, ", ", sources(x)[i], "))))")
 
-            args <- list(
-                cmd = "r.mapcalc",
-                expression = ex,
-                region = "current",
-                flags = c(.quiet(), "overwrite")
-            )
-            do.call(rgrass::execGRASS, args = args)
+            .r.mapcalc(ex = ex, region = "current")
+
         }
 
         srcs[i] <- src

@@ -16,8 +16,10 @@ faster(..., default = FALSE, restore = FALSE)
 
 Options include:
 \itemize{
-\item \code{grassDir} (character): The folder in which \strong{GRASS} is installed on your computer. You must set this option to run most \strong{fasterRaster} functions. Depending on your operating system, your install directory will look something like this:
+\item \code{grassDir} (character): The folder in which \strong{GRASS} is installed on your computer. You must set this option to run most \strong{fasterRaster} functions. Depending on your operating system and how you installed \strong{GRASS}, your install directory will vary. If you installed \strong{GRASS} using the \strong{OSGeo} installer (all versions >= 8.5), it may look like:
 \itemize{
+\item Windows: \code{"C:/OSGeo4W/apps/grass/grass85"}
+But if you installed it using a standalone installer (possible for versions <= 8.4), it may look like:
 \item Windows: \code{"C:/Program Files/GRASS GIS 8.4"}
 \item Mac OS: \code{"/Applications/GRASS-8.4.app/Contents/Resources"}
 \item Linux: \code{"/usr/local/grass"}

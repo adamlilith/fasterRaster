@@ -62,7 +62,7 @@ methods::setMethod(
 					thisKeep <- 1
 				}
 				ex <- paste0(thisSrcs[j], " = if(", sources(x)[i], " == ", vals[j], ", ", thisKeep, ", ", other, ")")
-				rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+				.r.mapcalc(ex = ex)
 
 			}
 

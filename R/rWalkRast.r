@@ -68,7 +68,7 @@ methods::setMethod(
 	# srcIn <- src
 	# src <- .makeSourceName("rRandWalk_r_mapcalc", "raster")
 	# ex <- paste0(src, " = int(", srcIn, ")")
-	# rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+	# .r.mapcalc(ex = ex)
 
 	makeGRaster(src, "randomWalk")
 

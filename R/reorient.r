@@ -35,7 +35,7 @@ methods::setMethod(
 		} else if (units == "radians") {
 			ex <- paste0(srcs[i], " = ((2 * ", pi, " - (", sources(x)[i], " % (2 * ", pi, "))) + (", pi, " / 4)) % (2 * ", pi, ")")
 		}
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 	}
 	makeGRaster(srcs, names(x))

@@ -63,7 +63,7 @@ methods::setMethod(
     for (i in seq_len(nLayers)) {
     
         ex <- paste0(srcs[i], " = ", srcIn[i], " * 0 + 1")
-        rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+        .r.mapcalc(ex = ex)
 
         args <- list(
             cmd = "r.univar",

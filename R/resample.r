@@ -243,12 +243,7 @@ methods::setMethod(
 
 			}
 
-			args <- list(
-				cmd = "r.mapcalc",
-				expression = ex,
-				flags = c(.quiet(), "overwrite")
-			)
-			do.call(rgrass::execGRASS, args=args)
+			.r.mapcalc(ex = ex)
 			thisOut <- makeGRaster(src, names = names(x)[i])
 
 		} # next layer

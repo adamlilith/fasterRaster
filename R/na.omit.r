@@ -43,7 +43,7 @@ methods::setMethod(
 		}
 
 		ex <- paste0(srcs[i], " = if(", sources(maskAcrossLayers), "==1, ", sources(object)[i], ", null())")
-		rgrass::execGRASS("r.mapcalc", expression = ex, flags = c(.quiet(), "overwrite"))
+		.r.mapcalc(ex = ex)
 
 	}
 
