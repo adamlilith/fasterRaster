@@ -42,47 +42,51 @@ You can get the latest stable release using:
 
 `remotes::install_github('adamlilith/fasterRaster@intuitive_fasterRaster', dependencies = TRUE)`  
 
-# Connecting to `GRASS` installed using the stand-alone installer
+# Installing `GRASS`
+You can install `GRASS` from [https://grass.osgeo.org/download](https://grass.osgeo.org/download). This will likely require you to use the OSGeo4W installer, which can install a wide range of GIS software. Follow the directions there.
 
-I suggest you use the stand-alone installer (versus the OSGeo installer) if it is available. Assuming this is the case, then the `GRASS` installation path will look something like this, depending on your operating system:
+# Connecting to `GRASS` and starting `fasterRaster`
+To allow `fasterRaster` to find `GRASS`, you need to tell it where `GRASS` is installed on your system and where it keeps its addons folder (the latter part is optional, but some functions will not work without the addons folder). Where `grassDir` is installed will depend on your operating system and how you installed `GRASS`.
 
-Simply start `R`, attach `fasterRaster`, then tell `fasterRaster` where `GRASS` is installed:
+### `GRASS` installed on Windows
+On Windows, if you used the OSGeo installer (all versions >=8.5, but also available for versions before that), then the path should look something like this:
 ```
-library(terra) # GIS for rasters and vectors
-library(sf) # GIS for vectors
-library(fasterRaster)
-
-faster(grassDir = grassDir)
+grassDir <- "C:/OSGeo4W/apps/grass/grass85" # Windows
+addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"
 ```
-where `grassDir` is one of the following, depending on your operating system and how you installed `GRASS`. On Windows, if you used the OSGeo installer (all versions >=8.5), then the path should look something like this:
-```
-grassDir = "C:/OSGeo4W/apps/grass/grass85" # Windows
-```
-On other operating systems, or on Windows if you used the standalone installer, it will look something like this:
+but if you used the standalone installer (only available for versions <= 8.4), your path will look something like:
 ```
 grassDir <- "C:/Program Files/GRASS GIS 8.4" # Windows
-grassDir <- "/Applications/GRASS-8.4.app/Contents/Resources" # Mac OS
+addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"
+```
+Note that the `addons` directory is the same between the two different ways to have **GRASS** installed.
+
+### `GRASS` installed on a Mac
+The `GRASS` install path for MacOS will look something like:
+```
+grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources"
+addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/addons"
+```
+
+### `GRASS` installed on Linux
+The Linux install path can vary. Below are two variants for `grassDir`.
+```
 grassDir <- "/usr/local/grass" # Linux
 grassDir <- "/usr/local/grass84" # Linux with version number
-```
-You can now start using `GRASS` via `fasterRaster`.
 
-# Connecting to `GRASS` installed using OSGeo installer
-
-If you installed `GRASS` using the OSGeo installer, you will need to run `R` within the OSGeo shell. To do this, start the shell (a link should have been installed when you installed `GRASS` through the installer). Then, start `R`. You may be able to do this simply by entering `R` or `Rgui`, but if that does not work, you can start `R` by calling the entire path. On a Windows system, this would look something like:
+addonsDir <- "/home/<username>/.grass8/addons"
 ```
-"C:/Program Files/R/R-4.6.1/bin/R.exe"
-```
-(include the quotes).
 
-Once `R` is started, you can attach `fasterRaster` and tell it where `GRASS` is installed. Again, what this looks like will depend on you operating system:
+## Starting `fasterRaster`
+
+Once `R` is started, you can attach `fasterRaster` and tell it where `GRASS` is installed.
 ```
 library(terra) # GIS for rasters and vectors
 library(sf) # GIS for vectors
 library(fasterRaster)
 
-grassDir <- "C:/OSGeo4W/apps/grass/grass85" # for a Windows system
-faster(grassDir = grassDir)
+# required to run most fasterRaster functions
+faster(grassDir = grassDir, addonsDir = addonsDir)
 ```
 # A worked example
 

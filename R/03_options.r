@@ -20,13 +20,16 @@
 #' Options include:
 #'
 #' * `grassDir` (character): The folder in which **GRASS** is installed on your computer. You must set this option to run most **fasterRaster** functions. Depending on your operating system and how you installed **GRASS**, your install directory will vary. If you installed **GRASS** using the **OSGeo** installer (all versions >= 8.5), it may look like:
-#'     * Windows: `"C:/OSGeo4W/apps/grass/grass85"`
-#' But if you installed it using a standalone installer (possible for versions <= 8.4), it may look like:
-#'     * Windows: `"C:/Program Files/GRASS GIS 8.4"`
-#'     * Mac OS: `"/Applications/GRASS-8.4.app/Contents/Resources"`
+#'     * Windows: `"C:/OSGeo4W/apps/grass/grass85"` # OSGeo4W installer
+#'     * Windows: `"C:/Program Files/GRASS GIS 8.4"` # standalone installer
+#'     * Mac OS: `"/Applications/GRASS-8.5.app/Contents/Resources"`
 #'     * Linux: `"/usr/local/grass"`
+#'     * Linux: `"/usr/local/grass84"`
 #'
-#' * `addonsDir` (character): Folder in which **GRASS** addons are stored. If `NA` and `grassDir` is not `NA`, this will be assumed to be `file.path(grassDir, "addons")`. The default values is `NA`.
+#' * `addonsDir` (character): Folder in which **GRASS** addons are stored. If `NA` and `grassDir` is not `NA`, this will be assumed to be `file.path(grassDir, "addons")`. The default values is `NA`. This will vary by operating system, and look something like:
+#'     * Windows: `addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"`
+#'     * MacOS: `addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/addons"`
+#'     * Linux: `addonsDir <- "/home/<username>/.grass8/addons"`
 #'
 #' * `cores` (integer/numeric integer): Number of processor cores to use on a task. The default is 2. Some **GRASS** modules are parallelized.
 #'
