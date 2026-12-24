@@ -78,7 +78,7 @@ methods::setMethod(
 		emptyRast <- terra::rast(matrix(1L), crs = coordRef)
 
 		# suppressWarnings(
-		# 	session <- rgrass::initGRASS(
+		# 	session <- .startGRASS(
 		# 		gisBase = grassDir,
 		# # 		addon_base = addonsDir,
 		# 		home = workDir,

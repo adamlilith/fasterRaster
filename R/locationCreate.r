@@ -142,7 +142,7 @@ methods::setMethod(
 
 	### start the GRASS session
 	suppressWarnings(
-		session <- rgrass::initGRASS(
+		session <- .startGRASS(
 			gisBase = grassDir,
 			# addon_base = addonsDir,
 			home = workDir,
