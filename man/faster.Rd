@@ -18,13 +18,18 @@ Options include:
 \itemize{
 \item \code{grassDir} (character): The folder in which \strong{GRASS} is installed on your computer. You must set this option to run most \strong{fasterRaster} functions. Depending on your operating system and how you installed \strong{GRASS}, your install directory will vary. If you installed \strong{GRASS} using the \strong{OSGeo} installer (all versions >= 8.5), it may look like:
 \itemize{
-\item Windows: \code{"C:/OSGeo4W/apps/grass/grass85"}
-But if you installed it using a standalone installer (possible for versions <= 8.4), it may look like:
-\item Windows: \code{"C:/Program Files/GRASS GIS 8.4"}
-\item Mac OS: \code{"/Applications/GRASS-8.4.app/Contents/Resources"}
+\item Windows: \code{"C:/OSGeo4W/apps/grass/grass85"} # OSGeo4W installer
+\item Windows: \code{"C:/Program Files/GRASS GIS 8.4"} # standalone installer
+\item Mac OS: \code{"/Applications/GRASS-8.5.app/Contents/Resources"}
 \item Linux: \code{"/usr/local/grass"}
+\item Linux: \code{"/usr/local/grass84"}
 }
-\item \code{addonsDir} (character): Folder in which \strong{GRASS} addons are stored. If \code{NA} and \code{grassDir} is not \code{NA}, this will be assumed to be \code{file.path(grassDir, "addons")}. The default values is \code{NA}.
+\item \code{addonsDir} (character): Folder in which \strong{GRASS} addons are stored. If \code{NA} and \code{grassDir} is not \code{NA}, this will be assumed to be \code{file.path(grassDir, "addons")}. The default values is \code{NA}. This will vary by operating system, and look something like:
+\itemize{
+\item Windows: \code{addonsDir <- "C:\\Users\\<username>\\AppData\\Roaming\\GRASS8\\addons"}
+\item MacOS: \code{addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/addons"}
+\item Linux: \code{addonsDir <- "/home/<username>/.grass8/addons"}
+}
 \item \code{cores} (integer/numeric integer): Number of processor cores to use on a task. The default is 2. Some \strong{GRASS} modules are parallelized.
 \item \code{memory} (integer/numeric): The amount of memory to allocate to a task, in GB, for \strong{GRASS}. The default is 2048 MB (i.e., 2 GB). Some \strong{GRASS} modules can take advantage of more memory.
 \item \code{useDataTable} (logical): If \code{FALSE} (default), functions that return tabular output produce \code{data.frame}s. If \code{TRUE}, output will be \code{data.table}s from the \strong{data.table} package. This can be much faster, but it might require you to know how to use \code{data.table}s if you want to manipulate them in \strong{R}. You can always convert them to \code{data.frame}s using \code{\link[base:as.data.frame]{base::as.data.frame()}}.
