@@ -81,6 +81,9 @@
 	.validateGisBase(gisBase)
 
 	installedVersion <- .installedGrassVersion(gisBase)
+
+	# .setHomePath() replaces HOME with `home`, which fasterRaster sets to its working folder, so the default addons folder must be found first
+	if (is.null(addon_base)) addon_base <- .defaultAddonsPath(installedVersion)
 	home <- .setHomePath(home)
 
 	session <- .createSessionDirs(
@@ -103,8 +106,7 @@
 
 		osgeo4wRoot <- .setRuntimeEnvWindows(
 			gisBase = gisBase,
-			addon_base = addon_base,
-			installedVersion = installedVersion
+			addon_base = addon_base
 		)
 
 		# rgrass sets this to "exe" (without the period) when it is loaded, so rgrass::execGRASS() does not work on Windows until this is corrected
@@ -119,8 +121,7 @@
 
 		.setRuntimeEnvUnix(
 			gisBase = gisBase,
-			addon_base = addon_base,
-			installedVersion = installedVersion
+			addon_base = addon_base
 		)
 
 	} else {
@@ -343,25 +344,39 @@
 
 }
 
+#' Get the default "GRASS" addons folder
+#'
+#' @description On macOS, **GRASS** 8.5 moved this folder from `~/Library/GRASS/8.4/Addons` (for version 8.4) to `~/Library/GRASS/GRASS8/Addons8.5` (for version 8.5).
+#'
+#' @param installedVersion List returned by `.installedGrassVersion()`.
+#'
+#' @returns Character: The path to the folder, which may not exist.
+#'
+#' @noRd
+.defaultAddonsPath <- function(installedVersion) {
+
+	home <- Sys.getenv("HOME")
+
+	if (.Platform$OS.type == "windows") {
+		file.path(Sys.getenv("APPDATA"), paste0("GRASS", installedVersion$major), "addons")
+	} else if (Sys.info()[["sysname"]] != "Darwin") {
+		file.path(home, paste0(".grass", installedVersion$major), "addons")
+	} else if (numeric_version(installedVersion$majorMinor) >= "8.5") {
+		file.path(home, "Library", "GRASS", paste0("GRASS", installedVersion$major), paste0("Addons", installedVersion$majorMinor))
+	} else {
+		file.path(home, "Library", "GRASS", installedVersion$majorMinor, "Addons")
+	}
+
+}
+
 #' Set the path to the "GRASS" addons folder
 #'
-#' @param addon_base Character or `NULL`: Path to the **GRASS** addons folder.
-#' @param installedVersion List returned by `.installedGrassVersion()`.
+#' @param addon_base Character: Path to the **GRASS** addons folder.
 #'
 #' @returns The addons path or `NULL` if the folder does not exist (invisibly).
 #'
 #' @noRd
-.setAddonsPath <- function(addon_base = NULL, installedVersion) {
-
-	if (is.null(addon_base)) {
-		addon_base <- if (.Platform$OS.type == "windows") {
-			file.path(Sys.getenv("APPDATA"), paste0("GRASS", installedVersion$major), "addons")
-		} else if (Sys.info()[["sysname"]] == "Darwin") {
-			file.path(Sys.getenv("HOME"), "Library", "GRASS", installedVersion$majorMinor, "Addons")
-		} else {
-			file.path(Sys.getenv("HOME"), paste0(".grass", installedVersion$major), "addons")
-		}
-	}
+.setAddonsPath <- function(addon_base) {
 
 	if (!dir.exists(addon_base)) return(invisible(NULL))
 
@@ -379,18 +394,17 @@
 #' Set environment variables for running "GRASS" on Unix systems
 #'
 #' @param gisBase Character: Path to the **GRASS** installation.
-#' @param addon_base Character or `NULL`: Path to the **GRASS** addons folder.
-#' @param installedVersion List returned by `.installedGrassVersion()`.
+#' @param addon_base Character: Path to the **GRASS** addons folder.
 #'
 #' @returns `NULL` (invisibly).
 #'
 #' @noRd
-.setRuntimeEnvUnix <- function(gisBase, addon_base = NULL, installedVersion) {
+.setRuntimeEnvUnix <- function(gisBase, addon_base) {
 
 	Sys.setenv(GISBASE = gisBase)
 
 	# Paths are prepended, so the last one added is searched first. Addons are added first so that tools installed with GRASS have precedence.
-	.setAddonsPath(addon_base, installedVersion)
+	.setAddonsPath(addon_base)
 	.prependPath("PATH", file.path(gisBase, "scripts"))
 	.prependPath("PATH", file.path(gisBase, "bin"))
 	.prependPath("LD_LIBRARY_PATH", file.path(gisBase, "lib"))
@@ -405,13 +419,12 @@
 #' @description If **R** was not started from an OSGeo4W shell but `gisBase` is inside an OSGeo4W or QGIS installation, the environment of that shell is set up first.
 #'
 #' @param gisBase Character: Path to the **GRASS** installation.
-#' @param addon_base Character or `NULL`: Path to the **GRASS** addons folder.
-#' @param installedVersion List returned by `.installedGrassVersion()`.
+#' @param addon_base Character: Path to the **GRASS** addons folder.
 #'
 #' @returns The value of `OSGEO4W_ROOT` (invisibly). This is an empty string for stand-alone installations.
 #'
 #' @noRd
-.setRuntimeEnvWindows <- function(gisBase, addon_base = NULL, installedVersion) {
+.setRuntimeEnvWindows <- function(gisBase, addon_base) {
 
 	Sys.setenv(GISBASE = gisBase)
 
@@ -437,7 +450,7 @@
 	}
 
 	# Paths are prepended, so the last one added is searched first. Addons are added first so that tools installed with GRASS have precedence.
-	.setAddonsPath(addon_base, installedVersion)
+	.setAddonsPath(addon_base)
 	.prependPath("PATH", file.path(gisBase, "lib"))
 	.prependPath("PATH", file.path(gisBase, "bin"))
 	.prependPath("PATH", file.path(gisBase, "extrabin"))
