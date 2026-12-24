@@ -1,5 +1,7 @@
 # fasterRaster 8.5.1.X (2026-XX-XX)
 o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
+o On macOS, addons installed with **GRASS** 8.5 and later are found in their new default folder (e.g., `~/Library/GRASS/GRASS8/Addons8.5`).  
+o On Linux and macOS, addons already in the default **GRASS** addons folder are found when **fasterRaster** starts **GRASS**. Previously, this folder was sought inside the working folder.  
 
 # fasterRaster 8.4.1.3 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  
