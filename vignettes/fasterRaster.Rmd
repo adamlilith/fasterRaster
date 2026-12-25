@@ -75,7 +75,7 @@ faster(grassDir = grassDir)
 ```
 You can also use the [`faster()`](https://adamlilith.github.io/fasterRaster/reference/faster.html) function to set options that affect how **fasterRaster** functions run. This includes setting the amount of maximum memory and number of computer cores allocated to operations.
 
-Importantly, some **fasterRaster** functions require addons (**GRASS** modules that are optional and are not included with teh **GRASS** download). To see how to set up addons so functions that use them can operate, see `vignette("addons", package = "fasterRaster").
+Importantly, some **fasterRaster** functions require addons (**GRASS** modules that are optional and are not included with the **GRASS** download). To see how to set up addons so functions that use them can operate, see [`installAddon()`](https://adamlilith.github.io/fasterRaster/reference/addons.html).
 
 ## Importing spatial objects into **fasterRaster** `GRaster`s and `GVector`s
 
@@ -249,7 +249,7 @@ You can convert a `GRaster` to a `SpatRaster` raster using [`rast()`](https://ad
 terra_elev <- rast(elev)
 ```
 
-To convert a `GVector` to the **terra** package's `SpatVector` format or to an `sf` vector, use [`vect()`](https://adamlilith.github.io/fasterRaster/reference/vect.html) or [`st_as_sf()`](https://adamlilith.github.io/fasterRaster/reference/st_as_sf.html):
+To convert a `GVector` to the **terra** package's `SpatVector` format or to an `sf` vector, use [`vect()`](https://adamlilith.github.io/fasterRaster/reference/vect.html) or [`st_as_sf()`](https://adamlilith.github.io/fasterRaster/reference/vect.html):
 ```{r vect, eval = FALSE}
 terra_rivers <- vect(rivers)
 sf_rivers <- st_as_sf(rivers)

@@ -1,5 +1,7 @@
-# fasterRaster 8.5.1.X (2026-XX-XX)
+# fasterRaster 8.5.2.0 (2026-12-25)
 o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
+o Hidden function `.startGRASS()`, adapted from `initGRASS()` in the **rgrass** package, starts **GRASS**. On Windows, it can use OSGeo4W and QGIS installations of **GRASS** from any **R** session. It also defines the resource folders needed by upcoming versions of **GRASS**.  
+o Raster calculations can use more than one core (see `faster("cores")`) with **GRASS** 8.5 and later.  
 o On macOS, addons installed with **GRASS** 8.5 and later are found in their new default folder (e.g., `~/Library/GRASS/GRASS8/Addons8.5`).  
 o On Linux and macOS, addons already in the default **GRASS** addons folder are found when **fasterRaster** starts **GRASS**. Previously, this folder was sought inside the working folder.  
 o On Linux and macOS, the first addon installed goes into the default **GRASS** addons folder, which is created if it does not exist. Previously, it went into the working folder and was not found. Newly-installed addons can also be used without restarting **R**.  
@@ -57,9 +59,8 @@ o `kernel()` now uses Silverman's rule to select the bandwidth when using the (d
 o Removed the `addonsDir` option from `faster()`. It had no effect, because **fasterRaster** uses the default **GRASS** addons folder. Code that sets this option will still run, but will show a warning.  
 o Updates to run with **GRASS** 8.5 and 8.6.  
 
-# fasterRaster 8.4.1.3 (2026-11-24)
+# fasterRaster 8.4.1.4 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  
-o Hidden function `.startGRASS()`, adapted from `initGRASS()` in the **rgrass** package, starts **GRASS**. On Windows, it can use OSGeo4W and QGIS installations of **GRASS** from any **R** session. It also defines the resource folders needed by upcoming versions of **GRASS**.  
 
 # fasterRaster 8.4.1.3 (2026-11-16)
 
