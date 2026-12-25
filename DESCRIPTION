@@ -1,8 +1,8 @@
 Package: fasterRaster
 Type: Package
 Title: Faster Raster and Spatial Vector Processing Using 'GRASS'
-Version: 8.4.1.4
-Date: 2026-11-24
+Version: 8.4.1.X
+Date: 2026-XX-XX
 Authors@R: 
 	c(
 		person(
