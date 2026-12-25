@@ -7,7 +7,7 @@
 .backdoor(ver = 8.5, start = FALSE)
 }
 \arguments{
-\item{ver}{Numeric: \strong{GRASS} version 8.4, 8.5, etc.}
+\item{ver}{Numeric: \strong{GRASS} version: 8.4, 8.5, 8.6, etc.}
 
 \item{start}{Logical: If \code{TRUE}, start the \strong{GRASS} session by creating the \code{madElev} \code{GRaster}.}
 }
