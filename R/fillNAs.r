@@ -4,7 +4,7 @@
 #'
 #' @param x A `GRaster`.
 #'
-#' @param lambda Either `NULL` (default), or a numeric value > 0: If `NULL`, then the function will use leave-one-out crossvalidation to find the optimal value.
+#' @param lambda Either `NULL` (default), or a single numeric value > 0: The Tykhonov regularization parameter, which controls smoothing. Larger values create smoother surfaces. If `NULL`, the default value used by **GRASS** (0.01) is used. This argument is only used by the bilinear and bicubic methods. If it is set when using the RST method, it is ignored with a warning.
 #'
 #' @param method Character: Type of spline, either "`bilinear`" (default), "`bicubic`", or "`RST`" (regularized splines with tension). Partial matching is used and case is ignored.
 #'
@@ -31,6 +31,11 @@ methods::setMethod(
 	method <- tolower(method)
 	method <- omnibus::pmatchSafe(method, c("bilinear", "bicubic", "rst"), n = 1L)
 
+	if (!is.null(lambda)) {
+		if (!is.numeric(lambda) || length(lambda) != 1L || !is.finite(lambda) || lambda <= 0) stop("Argument `lambda` must be NULL or a single number > 0.")
+		if (method == "rst") warning("Argument `lambda` is ignored when `method` is \"RST\".")
+	}
+
 	.locationRestore(x)
 	.region(x)
 
@@ -42,7 +47,7 @@ methods::setMethod(
 	mm <- minmax(x)
 	if (any(min > mm["min", ])) warning("The `min` value is greater than the actual minimum value in at least one raster layer.\n  Observed values will be truncated.")
 
-	if (any(max > mm["max", ])) warning("The `max` value is less than the actual maximum value in at least one raster layer.\n  Observed values will be truncated.")
+	if (any(max < mm["max", ])) warning("The `max` value is less than the actual maximum value in at least one raster layer.\n  Observed values will be truncated.")
 
 	srcs <- .makeSourceName("r_fillnulls", "raster", nLayers)
 
@@ -83,6 +88,7 @@ methods::setMethod(
 			flags = c(.quiet(), "overwrite"),
 			Sys_show.output.on.console = FALSE
 		)
+		if (!is.null(lambda) && method != "rst") args$lambda <- lambda
 	
 		do.call(rgrass::execGRASS, args = args)
 

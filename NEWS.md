@@ -67,6 +67,7 @@ o `st_as_sf()` no longer needs the **tibble** package, so its output is now a pl
 o `vect()`, `st_as_sf()`, and `writeVector()` no longer include a data table that was removed with `dropTable()`, or that was saved earlier if `attachTable = FALSE`.  
 o `writeVector()` now stops with an informative error if the installation of **GRASS** cannot save netCDF files. It also recognizes the extension `.nc`. `format = "GeoJSON"` no longer fails.  
 o `extract()` now returns `NA` instead of `-Inf` for the maximum of lines or polygons that have only `NA` cells with **GRASS** 8.4 and later.  
+o `fillNAs()` now uses the value of `lambda`, which was ignored. If `lambda` is `NULL`, it uses the default value in **GRASS** (0.01), as it did before. The help incorrectly said that it used cross-validation. It also no longer warns that `max` is less than the actual maximum when it is not, and does so when it is.  
 o Examples for `fillNAs()` and `interpSplines()` now use coarser rasters.  
 
 # fasterRaster 8.4.1.4 (2026-11-24)
