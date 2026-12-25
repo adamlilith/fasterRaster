@@ -31,7 +31,7 @@
 \item \code{"ESRI Shapefile"}: ESRI shapefile (extension \code{.shp}).
 \item \code{"GeoJSON"}: GeoJSON (extension \code{GeoJSON})
 \item \code{"KML"}: Keyhole Markup Language (extension \code{.kml})
-\item \code{"netCDF"}: NetCDF (extension \code{.ncdf})
+\item \code{"netCDF"}: NetCDF (extension \code{.ncdf} or \code{.nc}). Not all installations of \strong{GRASS} can save this format, because it needs a \strong{GDAL} library with the netCDF driver. This does not depend on the version of \strong{GRASS}. If the format is not available, the function stops with an error.
 \item \code{"XLSX"}: MS Office Open XML spreadsheet (extension \code{.xlsx}).
 }}
 
@@ -87,8 +87,13 @@ filename <- tempfile(fileext = ".csv")
 writeVector(rivers, filename)
 
 # Save GVector data table to disk as NetCDF
-filename <- tempfile(fileext = ".ncdf")
-writeVector(rivers, filename)
+# (not all installations of GRASS can do this)
+if (any(writeVector()$extension == "netCDF")) {
+
+	filename <- tempfile(fileext = ".ncdf")
+	writeVector(rivers, filename)
+
+}
 
 # Save GVector data table to disk as Excel file
 filename <- tempfile(fileext = ".xlsx")

@@ -30,8 +30,13 @@ filename <- tempfile(fileext = ".csv")
 writeVector(rivers, filename)
 
 # Save GVector data table to disk as NetCDF
-filename <- tempfile(fileext = ".ncdf")
-writeVector(rivers, filename)
+# (not all installations of GRASS can do this)
+if (any(writeVector()$extension == "netCDF")) {
+
+	filename <- tempfile(fileext = ".ncdf")
+	writeVector(rivers, filename)
+
+}
 
 # Save GVector data table to disk as Excel file
 filename <- tempfile(fileext = ".xlsx")

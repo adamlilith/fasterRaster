@@ -65,6 +65,9 @@ o `global()` now returns `NA` for rasters with only `NA` cells. Previously, it f
 o `vect()` and `st_as_sf()` now return polygons in the same order as in the `GVector` with **GRASS** 8.3 and 8.4.  
 o `st_as_sf()` no longer needs the **tibble** package, so its output is now a plain `sf` data frame.  
 o `vect()`, `st_as_sf()`, and `writeVector()` no longer include a data table that was removed with `dropTable()`, or that was saved earlier if `attachTable = FALSE`.  
+o `writeVector()` now stops with an informative error if the installation of **GRASS** cannot save netCDF files. It also recognizes the extension `.nc`. `format = "GeoJSON"` no longer fails.  
+o `extract()` now returns `NA` instead of `-Inf` for the maximum of lines or polygons that have only `NA` cells with **GRASS** 8.4 and later.  
+o Examples for `fillNAs()` and `interpSplines()` now use coarser rasters.  
 
 # fasterRaster 8.4.1.4 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  
