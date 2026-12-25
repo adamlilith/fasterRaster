@@ -17,6 +17,8 @@ A \code{GVector}.
 }
 \description{
 \code{rbind()} combines two or more \code{GVector}s of the same type (points, lines, or polygons) and same coordinate reference system. You can speed operations by putting the vector that is largest in memory first in \code{rbind(...)}. If the \code{GVector}s have data tables, these will also be combined using \code{rbind()} if their column names and data types match.
+
+Polygon \code{GVector}s that share borders can be combined, but those that overlap cannot because \strong{GRASS} vectors cannot represent overlapping polygons. In this case, the function stops with an error. Use \code{\link[=union]{union()}} to split polygons where they overlap, or keep the \code{GVector}s in a \code{list}.
 }
 \examples{
 if (grassStarted()) {
