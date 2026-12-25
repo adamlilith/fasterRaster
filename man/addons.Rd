@@ -26,10 +26,12 @@ removeAddon(x, check = TRUE)
 \description{
 These functions handle \strong{GRASS} addons, which are optional tools that can be installed. Most functions in \strong{fasterRaster} rely on "base" \strong{GRASS} tools (not addons), but a few do.
 \itemize{
-\item \code{addons()}: Either lists all installed addons or verifies if one or more specific addons are installed.
+\item \code{addons()}: Either lists all installed addons or verifies if one or more specific addons are installed. An addon that \strong{GRASS} lists as installed is ignored if its program is missing from the addons folder.
 \item \code{installAddon()}: Installs a \strong{GRASS} addon. An addon typically only needs installed once. You can install an addon, quit and restart \strong{R}, attach \strong{fasterRaster}, and any installed addons can be used without using this function again.
 \item \code{removeAddon()}: Delete an installed addon from your system.
 }
+
+\strong{GRASS} must be running to use these functions, so use \code{\link[=fast]{fast()}} at least once beforehand.
 }
 \examples{
 if (grassStarted()) {

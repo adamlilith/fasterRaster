@@ -4,6 +4,8 @@ o On macOS, addons installed with **GRASS** 8.5 and later are found in their new
 o On Linux and macOS, addons already in the default **GRASS** addons folder are found when **fasterRaster** starts **GRASS**. Previously, this folder was sought inside the working folder.  
 o On Linux and macOS, the first addon installed goes into the default **GRASS** addons folder, which is created if it does not exist. Previously, it went into the working folder and was not found. Newly-installed addons can also be used without restarting **R**.  
 o `removeAddon()` now removes addons, and `installAddon()` can re-install an addon that is already installed. Previously, both failed.  
+o On Windows, `addons()`, `installAddon()`, and `removeAddon()` no longer fail with "'g.extension.exe' not found" if a **GRASS** tool was called before **GRASS** was started. If **GRASS** has not been started, these functions now say so.  
+o `addons()` no longer reports addons that **GRASS** lists as installed but have no program in the addons folder, so functions that need them now install them. `removeAddon()` now deletes programs on Windows that **GRASS** has no record of installing.  
 o `centroids()` now reports the correct y-coordinates in the table of the output when the input is a `GRaster`. Previously, the `y` column held the volume of each clump.  
 o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  
 o `extract()` with a "points" `GVector` returns one row per point, in the order of the geometries, so values always match the coordinates when `xy = TRUE`.  
