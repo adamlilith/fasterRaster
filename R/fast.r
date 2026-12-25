@@ -1001,7 +1001,14 @@ methods::setMethod(
 		if (is.null(table)) xVect$DUMMYDUMMY_ <- 1L:nrow(xVect)
 
 		vectFile <- paste0(faster("workDir"), "/", omnibus::rstring(1L), ".gpkg")
-		terra::writeVector(xVect, filename = vectFile, filetype = "GPKG", overwrite = TRUE)
+
+		# NB terra::writeVector() saves only the first point of each multipoint geometry, so using sf for these
+		isMultipoint <- terra::geomtype(xVect) == "points" && nrow(terra::crds(xVect)) > nrow(xVect)
+		if (isMultipoint) {
+			sf::st_write(sf::st_as_sf(xVect), dsn = vectFile, driver = "GPKG", delete_dsn = TRUE, quiet = TRUE)
+		} else {
+			terra::writeVector(xVect, filename = vectFile, filetype = "GPKG", overwrite = TRUE)
+		}
 	
 	} else {
 		vectFile <- terra::sources(x)

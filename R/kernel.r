@@ -55,7 +55,7 @@ methods::setMethod(
 	.region(y)
 
 	# assign value to radius
-	if (is.null(h) & optimize & kernFx == "epanechinokov") {
+	if (is.null(h) & optimize & kernFx == "epanechnikov") {
 	
 		coords <- crds(x)
 		sds <- apply(coords, 2L, "sd")
