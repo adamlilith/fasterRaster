@@ -24,15 +24,17 @@ setMethod(
 	writeRaster(x, filename = filename, format = "GeoTIFF", ...)
 	out <- terra::rast(filename)
 	if (mm) out <- terra::setMinMax(out)
-	names(out) <- names(x)
 	
 	if (any(is.factor(x))) {
 		facts <- which(is.factor(x))
 		for (fact in facts) {
-			levels(out[[fact]]) <- cats(x)[[i]]
-			activeCat(out[[fact]]) <- activeCat(x)[i]
+			levels(out[[fact]]) <- as.data.frame(cats(x)[[fact]])
+			terra::activeCat(out, layer = fact) <- activeCats(x)[fact]
 		}
 	}
+
+	# assigning levels changes names
+	names(out) <- names(x)
 
 	out
 

@@ -42,7 +42,7 @@ Note that unlike \code{terra::aggregate()} and \code{\link[terra:disagg]{terra::
 
 \item{weight}{Logical (rasters only): If \code{FALSE}, each source cell that has its center in the destination cell will be counted equally. If \code{TRUE}, the value of each source will be weighted the proportion of the destination cell the source cell covers.}
 
-\item{prob}{Numeric (rasters only): Quantile at which to calculate \code{quantile}.}
+\item{prob}{Numeric (rasters only): Quantile at which to calculate \code{quantile}, in the range [0, 1]. Quantiles are interpolated in the same way as the default of \code{\link[stats:quantile]{stats::quantile()}} when \code{weight} is \code{FALSE}. In versions of \strong{GRASS} before 8.6, values other than 0, 0.25, 0.5, 0.75, 0.9, and 1 take longer to calculate and cannot be used if \code{weight} is \code{TRUE}.}
 
 \item{na.rm}{Logical (rasters only): If \code{FALSE} (default), propagate \code{NA} cells or \code{NA} values.}
 }

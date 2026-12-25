@@ -58,7 +58,7 @@ methods::setMethod(
 					out[i] <- if (type == "GDAL") { "Byte" } else { "INT1U" }
 				} else if (min[i] >= 0L & max[i] <= 65534L) {
 					out[i] <- if (type == "GDAL") { "UInt16" } else { "INT2U" }
-				} else if (min[i] >= -32767L & max[i] <= -32767L) {
+				} else if (min[i] >= -32767L & max[i] <= 32767L) {
 					out[i] <- if (type == "GDAL") { "Int16" } else { "INT2S" }
 				} else if (min[i] >= -2147483647L & max[i] <= 2147483647L) {
 					out[i] <- if (type == "GDAL") { "Int32" } else { "INT4S" }

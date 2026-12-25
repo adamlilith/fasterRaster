@@ -24,7 +24,7 @@
 #' * `count`: Number of non-`NA` cell
 #' * `diversity`: Number of unique values
 #'
-#' @param prob Numeric (rasters only): Quantile at which to calculate `quantile`.
+#' @param prob Numeric (rasters only): Quantile at which to calculate `quantile`, in the range \[0, 1\]. Quantiles are interpolated in the same way as the default of [stats::quantile()] when `weight` is `FALSE`. In versions of **GRASS** before 8.6, values other than 0, 0.25, 0.5, 0.75, 0.9, and 1 take longer to calculate and cannot be used if `weight` is `TRUE`.
 #'
 #' @param na.rm Logical (rasters only): If `FALSE` (default), propagate `NA` cells or `NA` values.
 #'
@@ -71,7 +71,25 @@ methods::setMethod(
 		if (is.null(prob)) stop("A value must be specified for `prob` if the aggregating function is `quantile`.")
 		
 		if (prob < 0 | prob > 1) stop("Argument `prob` must be in the range [0, 1].")
-	
+
+	}
+
+	# r.resamp.stats in GRASS < 8.6 truncates `quantile` to an integer, so always returns the minimum or maximum. These quantiles have their own method.
+	method <- fun
+	slowQuantile <- FALSE
+	if (fun == "quantile" && grassInfo("versionNumber") < 8.6) {
+
+		probs <- c(0, 0.25, 0.5, 0.75, 0.9, 1)
+		methods <- c("minimum", "quart1", "median", "quart3", "perc90", "maximum")
+
+		if (prob %in% probs) {
+			method <- methods[match(prob, probs)]
+		} else if (weight) {
+			stop("Weighted quantiles other than 0, 0.25, 0.5, 0.75, 0.9, and 1 require GRASS 8.6 or later.")
+		} else {
+			slowQuantile <- TRUE
+		}
+
 	}
 	
 	.locationRestore(x)
@@ -104,13 +122,13 @@ methods::setMethod(
 		cmd = "r.resamp.stats",
 		input = NA_character_,
 		output = NA_character_,
-		method = fun,
+		method = method,
 		flags = c(.quiet(), "overwrite")
 	)
 	
 	if (weight) args$flags <- c(args$flags, "w")
 	if (!na.rm) args$flags <- c(args$flags, "n")
-	if (fun == "quantile") args <- c(args, quantile = prob)
+	if (method == "quantile") args <- c(args, quantile = prob)
 	
 	nLayers <- nlyr(x)
 	srcs <- .makeSourceName("aggregate", "raster", n = nLayers)
@@ -119,7 +137,26 @@ methods::setMethod(
 		args$input <- sources(x)[i]
 		args$output <- srcs[i]
 		
-		do.call(rgrass::execGRASS, args = args)
+		if (slowQuantile) {
+
+			.region(x)
+			srcQuantile <- .zoneQuantile(src = sources(x)[i], dims = dim(x)[1L:2L], fact = fact, prob = prob)
+			.region(x)
+			.regionRes(resol, respect = "extent")
+
+			# any other method shows which cells should be NA
+			args$output <- .makeSourceName("aggregate_mask", "raster")
+			args$method <- "minimum"
+			do.call(rgrass::execGRASS, args = args)
+
+			# r.mapcalc uses the value at the center of each aggregated cell, and all cells of a zone have the same value
+			ex <- paste0(srcs[i], " = if(isnull(", args$output, "), null(), ", srcQuantile, ")")
+			.r.mapcalc(ex)
+			.rm(c(args$output, srcQuantile), type = "raster", warn = FALSE)
+
+		} else {
+			do.call(rgrass::execGRASS, args = args)
+		}
 		
 		if (datatype(x, type = "GRASS")[i] == "CELL" & fun %in% c("mode", "minimum", "maximum")) {
 			
@@ -148,6 +185,126 @@ methods::setMethod(
 
 	} # EOF
 )
+
+#' Quantile of the cells that will be aggregated into the same cell
+#'
+#' @description This function is used by [aggregate()] in versions of **GRASS** in which `r.resamp.stats` cannot calculate most quantiles. The region must be set to that of the raster. The raster is processed in blocks of rows because `r.stats.quantile` holds all values in memory.
+#'
+#' @param src Character: [sources()] name of a raster.
+#' @param dims Numeric vector: Number of rows and columns of the raster.
+#' @param fact Numeric vector: Number of columns and number of rows to aggregate (in this order).
+#' @param prob Numeric: Quantile.
+#' @param maxCells Numeric: Approximate number of cells to process at a time.
+#'
+#' @returns Character: [sources()] name of a raster with the same resolution as `src`, extended to the south and east. Cells have the quantile of the aggregated cell in which their center falls (ignoring `NA`s).
+#'
+#' @noRd
+.zoneQuantile <- function(src, dims, fact, prob, maxCells = 1E7) {
+
+	# use the same values in R and in r.mapcalc
+	factText <- as.character(fact)
+	fact <- as.numeric(factText)
+
+	region <- .region()
+	north <- N(region)
+	west <- W(region)
+	ewres <- (E(region) - west) / dims[2L]
+	nsres <- (north - S(region)) / dims[1L]
+
+	# add rows and columns so aggregated cells that extend past the south and east edges are filled... rounding removes floating-point error
+	extendDim <- function(n, by) max(n, ceiling(round(by * ceiling(round(n / by, 6L)), 6L)))
+	nRows <- extendDim(dims[1L], fact[2L])
+	nCols <- extendDim(dims[2L], fact[1L])
+
+	# row of the aggregated raster in which each row falls... like r.resamp.stats, a center on a border belongs to the cell to the west or north
+	aggRows <- ceiling((seq_len(nRows) - 0.5) / fact[2L])
+	nAggCols <- ceiling((nCols - 0.5) / fact[1L])
+
+	aggRowsPerBlock <- max(1, floor(maxCells / (nCols * fact[2L])))
+	blocks <- split(seq_len(nRows), (aggRows - 1) %/% aggRowsPerBlock)
+
+	setRegion <- function(rows) {
+		rgrass::execGRASS(
+			cmd = "g.region",
+			n = as.character(north - (rows[1L] - 1) * nsres),
+			s = as.character(north - rows[length(rows)] * nsres),
+			w = as.character(west),
+			e = as.character(west + nCols * ewres),
+			rows = length(rows),
+			cols = nCols,
+			flags = .quiet()
+		)
+	}
+
+	# r.stats.quantile otherwise writes float-type values
+	oldDouble <- Sys.getenv("GRASS_FP_DOUBLE", unset = NA)
+	Sys.setenv(GRASS_FP_DOUBLE = "TRUE")
+	on.exit(if (is.na(oldDouble)) Sys.unsetenv("GRASS_FP_DOUBLE") else Sys.setenv(GRASS_FP_DOUBLE = oldDouble))
+
+	srcZones <- .makeSourceName("aggregate_zones", "raster")
+	srcBlocks <- character()
+
+	for (block in blocks) {
+
+		setRegion(block)
+
+		# unique integer for each aggregated cell in this block
+		rowsBefore <- block[1L] - 1
+		aggRowsBefore <- aggRows[block[1L]] - 1
+		aggRow <- paste0("ceil((row() + ", rowsBefore, " - 0.5) / ", factText[2L], ")")
+		aggCol <- paste0("ceil((col() - 0.5) / ", factText[1L], ")")
+		ex <- paste0(srcZones, " = int((", aggRow, " - 1 - ", aggRowsBefore, ") * ", nAggCols, " + ", aggCol, ")")
+		.r.mapcalc(ex)
+
+		# r.stats.quantile fails if all cells are NA
+		stats <- rgrass::execGRASS(
+			cmd = "r.univar",
+			map = src,
+			flags = c(.quiet(), "g"),
+			intern = TRUE
+		)
+
+		if (!any(stats == "n=0")) {
+
+			srcBlock <- .makeSourceName("aggregate_quantile", "raster")
+			rgrass::execGRASS(
+				cmd = "r.stats.quantile",
+				base = srcZones,
+				cover = src,
+				percentiles = 100 * prob,
+				output = srcBlock,
+				flags = c(.quiet(), "overwrite")
+			)
+			srcBlocks <- c(srcBlocks, srcBlock)
+
+		}
+
+	} # next block
+
+	if (length(srcBlocks) == 1L) {
+		# cells outside of a raster are NA, so it does not matter if other blocks were skipped
+		out <- srcBlocks
+	} else {
+
+		setRegion(seq_len(nRows))
+		out <- .makeSourceName("aggregate_quantile", "raster")
+		if (length(srcBlocks) == 0L) {
+			.r.mapcalc(paste0(out, " = double(null())"))
+		} else {
+			rgrass::execGRASS(
+				cmd = "r.patch",
+				input = srcBlocks,
+				output = out,
+				flags = c(.quiet(), "overwrite")
+			)
+			.rm(srcBlocks, type = "raster", warn = FALSE)
+		}
+
+	}
+	.rm(srcZones, type = "raster", warn = FALSE)
+	out
+
+}
 
 #' @aliases aggregate
 #' @rdname aggregate
