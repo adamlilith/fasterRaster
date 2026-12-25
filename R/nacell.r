@@ -33,7 +33,13 @@ methods::setMethod(
 methods::setMethod(
     f = "nonnacell",
     signature = c(x = "GRaster"),
-    function(x, warn = TRUE) .nonnacell(x, warn = warn)
+    function(x, warn = TRUE) {
+
+    .locationRestore(x)
+    .region(x)
+    .nonnacell(x, warn = warn)
+
+    } # EOF
 )
 
 #' Number of non-NA cells in a GRaster

@@ -24,6 +24,8 @@ methods::setMethod(
 
 	.addons('v.neighborhoodmatrix')
 
+	.locationRestore(x)
+
 	neighs <- rgrass::execGRASS(
 		cmd = "v.neighborhoodmatrix",
 		input = sources(x),

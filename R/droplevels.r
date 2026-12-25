@@ -22,6 +22,9 @@ methods::setMethod(
 	signature = c(x = "GRaster"),
 	function(x, level = NULL, layer = 1) {
 	
+	.locationRestore(x)
+	.region(x)
+
 	layer <- .layerIndex(layer, x, recycle = TRUE)
 	
 	levs <- cats(x)

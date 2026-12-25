@@ -19,6 +19,8 @@ methods::setMethod(
 	signature = c(x = "GVector"),
 	definition = function(x, by = "") {
 
+	.locationRestore(x)
+
 	if (by == "") {
 		
 		src <- .makeSourceName("v_hull", "vector")
