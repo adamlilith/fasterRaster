@@ -596,8 +596,9 @@ methods::setMethod(
 
 	if (respect == "extent") {
 
-		cols <- ceiling((e - w) / ewres)
-		rows <- ceiling((n - s) / nsres)
+		# rounding removes floating-point error, which would add an extra column or row
+		cols <- ceiling(round((e - w) / ewres, 6L))
+		rows <- ceiling(round((n - s) / nsres, 6L))
 
 		e <- w + cols * ewres
 		s <- n - rows * nsres

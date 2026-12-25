@@ -122,13 +122,16 @@ methods::setMethod(
 	layer <- .layerIndex(layer, x, recycle = TRUE)
 	
 	facts <- is.factor(x)
-	if (any(!(which(facts) %in% layer))) stop("At least one layer is not categorical.\n  The active category cannot be set for this layer.")
+	if (any(!facts[layer])) stop("At least one layer is not categorical.\n  The active category cannot be set for this layer.")
 
 	if (is.character(value)) {
-		levs <- levels(x)
-		for (i in layer) {
-			value[i] <- match(value[i], names(levs[[i]]))
+		columns <- rep(value, length.out = length(layer))
+		levs <- cats(x)
+		value <- rep(NA_integer_, length(layer))
+		for (i in seq_along(layer)) {
+			value[i] <- match(columns[i], names(levs[[layer[i]]]))
 		}
+		if (anyNA(value) | any(value == 1L, na.rm = TRUE)) stop("Argument `value` must be the name of a column in the levels table other than the first column.")
 	} else {
 		value <- value + 1L
 	}
