@@ -19,7 +19,7 @@ Description: Processing of large-in-memory/large-on disk rasters and spatial
 	'terra' package are	recreated. Processing of medium-sized and smaller
 	spatial objects will nearly always be faster using 'terra' or 'sf', but
 	for large-in-memory/large-on-disk objects, 'fasterRaster' may be faster.
-	To use most of the functions, you must have 'GRASS' 8.0 or higher. On
+	To use most of the functions, you must have 'GRASS' 8.3 or higher. On
 	Windows, 'GRASS' can be installed with the stand-alone installer or the
 	'OSGeo4W' installer.
 Depends:
@@ -41,7 +41,7 @@ Suggests:
     rmarkdown
 Roxygen: list(markdown = TRUE)
 License: GPL (>=3)
-SystemRequirements: GRASS (>= 8)
+SystemRequirements: GRASS (>= 8.3)
 URL: https://github.com/adamlilith/fasterRaster, https://adamlilith.github.io/fasterRaster/
 BugReports: https://github.com/adamlilith/fasterRaster/issues
 VignetteBuilder: knitr

@@ -1,4 +1,5 @@
 # fasterRaster 8.5.2.0 (2026-12-25)
+o **fasterRaster** now states that it needs **GRASS** 8.3 or higher. Previously, the package description said 8.0.  
 o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
 o Hidden function `.startGRASS()`, adapted from `initGRASS()` in the **rgrass** package, starts **GRASS**. On Windows, it can use OSGeo4W and QGIS installations of **GRASS** from any **R** session. It also defines the resource folders needed by upcoming versions of **GRASS**.  
 o Raster calculations can use more than one core (see `faster("cores")`) with **GRASS** 8.5 and later.  
