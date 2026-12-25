@@ -173,7 +173,7 @@ methods::setMethod(
 			cats <- unique(cats)
 			# keepCats <- cats[seq_along(cats) %in% i] # selects same as GVector but wrong geometry
 			# keepCats <- cats[cats %in% i] # selects same as GVector but wrong geometry
-			keepCats <- cats[order(cats) %in% i] # selects same as GVector but wrong geometry
+			keepCats <- sort(cats)[i] # rows of the data table are in order of the category values
 
 			args <- list(
 				cmd = "v.extract",
