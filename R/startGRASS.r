@@ -12,7 +12,7 @@
 #' @param home Character or `NULL`: Folder in which to create the "GISRC" file. If `NULL`, this is `HOME` on Unix systems and `USERPROFILE` on Windows.
 #' @param SG A `SpatRaster` or `NULL`: Used to define the default region and coordinate reference system of a new location.
 #' @param gisDbase Character or `NULL`: **GRASS** database folder. If `NULL`, `tempdir` is used.
-#' @param addon_base Character or `NULL`: Folder with **GRASS** addons. If `NULL`, the default folder for the operating system is used. It is ignored if it does not exist.
+#' @param addon_base Character or `NULL`: Folder with **GRASS** addons. If `NULL`, the default folder is used (see `.defaultAddonsPath()`). On Windows, it is ignored if it does not exist.
 #' @param location,mapset Character or `NULL`: Names of the **GRASS** location and mapset. If `NULL`, random names are used.
 #' @param override Logical: If `TRUE`, allow an existing "GISRC" file and **GRASS** session to be overwritten.
 #' @param use_g.dirseps.exe Logical: If `TRUE` (default), normalize Windows paths.
@@ -348,6 +348,8 @@
 #'
 #' @description On macOS, **GRASS** 8.5 moved this folder from `~/Library/GRASS/8.4/Addons` (for version 8.4) to `~/Library/GRASS/GRASS8/Addons8.5` (for version 8.5).
 #'
+#' On Linux and macOS, the environment variable `GRASS_ADDON_BASE` is used if it is already defined, as **GRASS** does when it starts itself. This also keeps the folder the same each time `.startGRASS()` is called in an **R** session, because the first call changes `HOME`.
+#'
 #' @param installedVersion List returned by `.installedGrassVersion()`.
 #'
 #' @returns Character: The path to the folder, which may not exist.
@@ -359,6 +361,8 @@
 
 	if (.Platform$OS.type == "windows") {
 		file.path(Sys.getenv("APPDATA"), paste0("GRASS", installedVersion$major), "addons")
+	} else if (nzchar(Sys.getenv("GRASS_ADDON_BASE"))) {
+		Sys.getenv("GRASS_ADDON_BASE")
 	} else if (Sys.info()[["sysname"]] != "Darwin") {
 		file.path(home, paste0(".grass", installedVersion$major), "addons")
 	} else if (numeric_version(installedVersion$majorMinor) >= "8.5") {
@@ -371,21 +375,24 @@
 
 #' Set the path to the "GRASS" addons folder
 #'
+#' @description On Linux and macOS, the paths are set even if the folders do not exist, as **GRASS** does when it starts itself. The **GRASS** tool `g.extension` creates the folders when the first addon is installed, and the addon can then be used without restarting **R**. On Windows, folders that do not exist are ignored.
+#'
 #' @param addon_base Character: Path to the **GRASS** addons folder.
 #'
-#' @returns The addons path or `NULL` if the folder does not exist (invisibly).
+#' @returns The addons path, or `NULL` if the folder is ignored (invisibly).
 #'
 #' @noRd
 .setAddonsPath <- function(addon_base) {
 
-	if (!dir.exists(addon_base)) return(invisible(NULL))
+	isWindows <- .Platform$OS.type == "windows"
+	if (isWindows && !dir.exists(addon_base)) return(invisible(NULL))
 
 	Sys.setenv(GRASS_ADDON_BASE = addon_base)
 
 	binPath <- file.path(addon_base, "bin")
 	scriptsPath <- file.path(addon_base, "scripts")
-	if (dir.exists(scriptsPath)) .prependPath("PATH", scriptsPath)
-	if (dir.exists(binPath)) .prependPath("PATH", binPath)
+	if (!isWindows || dir.exists(scriptsPath)) .prependPath("PATH", scriptsPath)
+	if (!isWindows || dir.exists(binPath)) .prependPath("PATH", binPath)
 
 	invisible(addon_base)
 
