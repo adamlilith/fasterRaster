@@ -192,9 +192,9 @@ setMethod(
 					datatype <- "Byte"
 				} else if (all(mins >= 0L & maxs <= 65534L)) {
 					datatype <- "UInt16"
-				} else if (any(mins < 0L) & all(maxs >= -32767L) & all(maxs <= 32767L)) {
+				} else if (all(mins >= -32767L & maxs <= 32767L)) {
 					datatype <- "Int16"
-				} else if (any(mins < 0L) & all(maxs >= -2147483647L) & all(maxs <= -2147483647)) {
+				} else if (all(mins >= -2147483647L & maxs <= 2147483647L)) {
 					datatype <- "Int32"
 				# } else if (all(mins >= -3.4E+38) & all(maxs <= 3.4E+38)) {
 					# datatype <- "Float32" # causes r.out.gdal not to write some DCELL rasters

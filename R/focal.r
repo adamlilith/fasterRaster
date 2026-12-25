@@ -94,19 +94,14 @@ methods::setMethod(
         
 		if (anyNA(w)) w[is.na(w)] <- 0
 		
-		weight <- as.data.frame(w)
-		colnames(weight) <- NULL
-		
-        # GRASS wants backslashes
 		rand <- omnibus::rstring(1L)
 		weightFile <- paste0(tempdir(), "/TEMPTEMPweights", rand, ".txt")
-		weightFileBack <- paste0(tempdir(), "\\TEMPTEMPweights", rand, ".txt")
+		utils::write.table(w, file = weightFile, row.names = FALSE, col.names = FALSE)
 		
-		sink(weightFile)
-		print(weight, row.names = FALSE)
-		sink()
+        # on Windows, GRASS wants backslashes
+		if (.Platform$OS.type == "windows") weightFile <- paste0(tempdir(), "\\TEMPTEMPweights", rand, ".txt")
 		
-		args$weight <- weightFileBack
+		args$weight <- weightFile
         args$weighting_function <- "file"
         
     }

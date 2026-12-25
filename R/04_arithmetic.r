@@ -26,13 +26,14 @@ methods::setMethod(
   		.region(e1)
 
 		e2 <- as.integer(e2)
+		number <- e2
 		if (is.na(e2)) e2 <- "null()"
 		
 		for (i in 1L:nlyr(e1)) {
 		
 			src <- .makeSourceName("math", "rast")
 			oper <- as.vector(.Generic)[1L]
-			prec <- .getPrec(e1[[i]], oper)
+			prec <- .getPrec(e1[[i]], oper, e1[[i]], number)
 			
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", prec, "(", sources(e1)[i], ") /", e2, ")")
@@ -69,13 +70,14 @@ methods::setMethod(
   		.region(e2)
 
 		e1 <- as.integer(e1)
+		number <- e1
 		if (is.na(e1)) e1 <- "null()"
 		
 		for (i in 1L:nlyr(e2)) {
 		
 			src <- .makeSourceName("math", "rast")
 			oper <- as.vector(.Generic)[1L]
-			prec <- .getPrec(e2[[i]], oper)
+			prec <- .getPrec(e2[[i]], oper, number, e2[[i]])
 
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", e1, "/ ", prec, "(", sources(e2)[i], "))")
@@ -111,6 +113,7 @@ methods::setMethod(
 		.locationRestore(e1)
 		.region(e1)
 
+		number <- e2
 		if (is.na(e2)) {
 			e2 <- "null()"
 		} else {
@@ -121,7 +124,7 @@ methods::setMethod(
 		
 			src <- .makeSourceName("math", "rast")
 			oper <- as.vector(.Generic)[1L]
-			prec <- .getPrec(e1[[i]], oper)
+			prec <- .getPrec(e1[[i]], oper, e1[[i]], number)
 
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", prec, "(", sources(e1)[i], ") /", e2, ")")
@@ -157,6 +160,7 @@ methods::setMethod(
 		.locationRestore(e1)
   		.region(e1)
 
+		number <- e2
 		if (is.na(e2)) {
 			e2 <- "null()"
 		} else {
@@ -167,7 +171,7 @@ methods::setMethod(
 		
 			src <- .makeSourceName("math", "rast")
 			oper <- as.vector(.Generic)[1L]
-			prec <- .getPrec(e1[[i]], oper)
+			prec <- .getPrec(e1[[i]], oper, e1[[i]], number)
 			
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", prec, "(", sources(e1)[i], ") /", e2, ")")
@@ -203,6 +207,7 @@ methods::setMethod(
 		.locationRestore(e2)
   		.region(e2)
 
+		number <- e1
 		if (is.na(e1)) {
 			e1 <- "null()"
 		} else {
@@ -213,7 +218,7 @@ methods::setMethod(
 		for (i in 1L:nlyr(e2)) {
 		
 			src <- .makeSourceName("math", "rast")
-			prec <- .getPrec(e2[[i]], oper)
+			prec <- .getPrec(e2[[i]], oper, number, e2[[i]])
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", e1, "/ ", prec, "(", sources(e2)[i], "))")
 			} else if (oper == "%%") {
@@ -248,6 +253,7 @@ methods::setMethod(
 		.locationRestore(e2)
 		.region(e2)
 
+		number <- e1
 		if (is.na(e1)) {
 			e1 <- "null()"
 		} else {
@@ -258,7 +264,7 @@ methods::setMethod(
 		
 			src <- .makeSourceName("math", "rast")
 			oper <- as.vector(.Generic)[1L]
-			prec <- .getPrec(e2[[i]], oper)
+			prec <- .getPrec(e2[[i]], oper, number, e2[[i]])
 
 			ex <- if (oper == "%/%") {
 				paste(src, "= floor(", e1, " / ", prec, "(", sources(e2)[i], "))")
@@ -331,8 +337,8 @@ methods::setMethod(
 				name <- "layer"
 				src <- .makeSourceName("arithmetic", "rast")
 
-				prec1 <- .getPrec(e1[[i]], oper)
-				prec2 <- .getPrec(e2[[i]], oper)
+				prec1 <- .getPrec(e1[[i]], oper, e1[[i]], e2[[i]])
+				prec2 <- .getPrec(e2[[i]], oper, e1[[i]], e2[[i]])
 
 				ex <- if (oper == "%/%") {
 					paste0(src, " = floor(", prec1, "(", sources(e1)[i], ") / ", prec2, "(", sources(e2)[i], "))")
@@ -355,13 +361,13 @@ methods::setMethod(
 			
 		} else if (nlyr(e1) == 1L & nlyr(e2) > 1L) {
 
-			prec1 <- .getPrec(e1, oper)
 			for (i in 1L:nlyr(e2)) {
 			
 				name <- "layer"
 				src <- .makeSourceName("arithmetic", "rast")
 
-				prec2 <- .getPrec(e2[[i]], oper)
+				prec1 <- .getPrec(e1, oper, e1, e2[[i]])
+				prec2 <- .getPrec(e2[[i]], oper, e1, e2[[i]])
 
 				ex <- if (oper == "%/%") {
 					paste0(src, " = floor(", prec1, "(", sources(e1), ") / ", prec2, "(", sources(e2)[i], "))")
@@ -384,13 +390,13 @@ methods::setMethod(
 			
 		} else if (nlyr(e1) > 1L & nlyr(e2) == 1L) {
 
-			prec2 <- .getPrec(e2, oper)
 			for (i in 1L:nlyr(e1)) {
 			
 				name <- paste0(names(e1)[i], "_", names(e2))
 				src <- .makeSourceName("arithmetic", "rast")
 
-				prec1 <- .getPrec(e1[[i]], oper)
+				prec1 <- .getPrec(e1[[i]], oper, e1[[i]], e2)
+				prec2 <- .getPrec(e2, oper, e1[[i]], e2)
 
 				ex <- if (oper == "%/%") {
 					paste0(src, " = floor(", prec1, "(", sources(e1)[i], ") / ", prec2, "(", sources(e2), "))")
@@ -468,17 +474,61 @@ methods::setMethod(
 
 #' Get function for precision of `GRaster`
 #'
+#' @description In `r.mapcalc`, dividing integers drops the remainder, and results of adding, subtracting, multiplying, or raising integers to a power are wrong (without an error) if they do not fit in a 32-bit integer. These are avoided by converting integer rasters to double.
+#'
 #' @param x A `GRaster`.
 #' @param oper Character or `NULL`: Operator
+#' @param e1,e2 `GRaster`s, numerics, or `NULL`: Values to the left and right of the operator. If `NULL`, the size of the result is not checked.
 #'
 #' @returns Either "" (empty) or "double".
 #' @noRd
-.getPrec <- function(x, oper) {
+.getPrec <- function(x, oper, e1 = NULL, e2 = NULL) {
 
-	if ((is.null(oper) || oper %in% c("/", "%/%")) & any(is.cell(x))) {
+	if (!any(is.cell(x))) {
+		""
+	} else if (is.null(oper) || oper %in% c("/", "%/%")) {
+		"double"
+	} else if (!is.null(e1) && !is.null(e2) && .exceedsInteger(e1, oper, e2)) {
 		"double"
 	} else {
 		""
 	}
+
+}
+
+#' Could the result of an operation on integers not be an integer in **GRASS**?
+#'
+#' @param e1,e2 `GRaster`s with one layer or numerics.
+#' @param oper Character: Operator.
+#'
+#' @returns Logical. This is always `FALSE` if `e1` or `e2` is not an integer because `r.mapcalc` does not use integers in this case.
+#' @noRd
+.exceedsInteger <- function(e1, oper, e2) {
+
+	isInteger <- function(e) if (inherits(e, "GRaster")) is.cell(e) else omnibus::is.wholeNumber(e)
+	limits <- function(e) if (inherits(e, "GRaster")) as.vector(minmax(e)) else c(e, e)
+
+	limits1 <- limits(e1)
+	limits2 <- limits(e2)
+
+	# if a raster has only NA cells or the number is NA
+	if (anyNA(c(limits1, limits2))) return(FALSE)
+	if (!isInteger(e1) | !isInteger(e2)) return(FALSE)
+
+	extremes <- if (oper == "+") {
+		limits1 + limits2
+	} else if (oper == "-") {
+		limits1 - rev(limits2)
+	} else if (oper == "*") {
+		outer(limits1, limits2)
+	} else if (oper == "^") {
+		# r.mapcalc returns NA for an integer raised to a negative integer
+		if (min(limits2) < 0) return(TRUE)
+		max(abs(limits1))^max(limits2)
+	} else {
+		0
+	}
+
+	any(abs(extremes) > .Machine$integer.max, na.rm = TRUE)
 
 }

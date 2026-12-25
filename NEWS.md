@@ -31,6 +31,13 @@ o Arithmetic between a `GRaster` and a number now uses up to 15 significant digi
 o Large, round numbers and very small numbers no longer cause errors when used with `GRaster`s (e.g., `x > 100000` or `stretch(x, smax = 200000)`).  
 o `aggregate()` for a `GRaster` now works when `fun = "sdpop"`.  
 o `global()` and `zonal()` no longer round values to six significant digits.  
+o `aggregate()` for a `GRaster` with `fun = "quantile"` now returns the requested quantile. Previously, it returned the minimum for any `prob` less than 1 with no error (a bug in **GRASS** before version 8.6), so **results may differ from previous versions**. In these versions of **GRASS**, `prob` values other than 0, 0.25, 0.5, 0.75, 0.9, and 1 are slower and cannot be used with `weight = TRUE`.  
+o Arithmetic on integer `GRaster`s and `prod()` no longer return wrong values with no error if the result is larger than 2147483647 or smaller than -2147483647. If this could happen, the output is now a "double" raster. Otherwise, it is still an integer raster.  
+o Raising an integer `GRaster` to a negative power no longer returns only `NA`s.  
+o `rast()` no longer fails for categorical `GRaster`s.  
+o `writeRaster()` and `rast()` no longer fail for integer rasters with values less than -32768. Integer rasters that do not fit in smaller types are now saved as 32-bit integers, not as 64-bit floating-point values.  
+o `datatype()` with `type = "terra"` or `"GDAL"` now reports `INT2S` or `Int16` for integer rasters with negative values that fit in this type, instead of `INT4S` or `Int32`.  
+o `focal()` with a weights matrix no longer fails on Linux and macOS. Weights are now used to 15 significant digits instead of 7, and large matrices are written correctly.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  

@@ -102,9 +102,16 @@ setMethod(
 	signature(x = "GRaster"),
 	function(x, na.rm = FALSE) {
 
+	.locationRestore(x)
+	.region(x)
+
 	srcs <- sources(x)
 	src <- .makeSourceName("prod", "rast")
-	ex <- paste0(src, " = ", paste0("(", srcs, ")", collapse = " * "))
+
+	# the product of integers is wrong (without an error) in r.mapcalc if it does not fit in a 32-bit integer
+	largest <- apply(abs(minmax(x)), 2L, max)
+	prec <- if (all(is.cell(x)) && any(cumprod(largest) > .Machine$integer.max, na.rm = TRUE)) "double" else ""
+	ex <- paste0(src, " = ", paste0(prec, "(", srcs, ")", collapse = " * "))
 	.r.mapcalc(ex)
 	makeGRaster(src, "product")
 	
