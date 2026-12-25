@@ -13,6 +13,8 @@ o `centroids()` now reports the correct y-coordinates in the table of the output
 o `centroids()` for a `GVector` no longer fails with "Vector map not found" if a raster or vector with a different coordinate reference system was loaded or used after the `GVector` was made.  
 o `convHull()`, `delaunay()`, `droplevels()`, `extend()`, `neighborhoodMatrix()`, `nonnacell()`, and `update()` no longer fail if a raster or vector with a different coordinate reference system was loaded or used after the input was made.  
 o `nonnacell()` and `droplevels()` now always use the entire raster. Previously, if a smaller raster had just been used, `nonnacell()` could count too few cells, and `droplevels()` could drop levels that were in the raster.  
+o On Linux and macOS, returning to a raster or vector with a different coordinate reference system no longer sometimes fails with "There appears to be an active GRASS session in selected mapset". `.startGRASS()` now uses the ID of the **R** process instead of a random number to lock **GRASS** mapsets, and unlocks the mapset it leaves.  
+o `convHull()` with `by` now names each hull in the output list by its group and warns if a group is skipped because it has too few locations. The help file now says that the output is a list.  
 o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  
 o `aggregate()` for a `GVector` no longer fails with "Column <fr> not found".  
 o `smoothGeom()` no longer fails if `dist` is not specified.  
