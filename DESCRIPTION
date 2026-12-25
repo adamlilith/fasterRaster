@@ -1,8 +1,8 @@
 Package: fasterRaster
 Type: Package
 Title: Faster Raster and Spatial Vector Processing Using 'GRASS'
-Version: 8.4.1.4
-Date: 2026-11-24
+Version: 8.5.2.0
+Date: 2026-12-25
 Authors@R: 
 	c(
 		person(
@@ -19,8 +19,9 @@ Description: Processing of large-in-memory/large-on disk rasters and spatial
 	'terra' package are	recreated. Processing of medium-sized and smaller
 	spatial objects will nearly always be faster using 'terra' or 'sf', but
 	for large-in-memory/large-on-disk objects, 'fasterRaster' may be faster.
-	To use most of the functions, you must have the stand-alone version (not
-	the 'OSGeoW4' installer version) of 'GRASS' 8.0 or higher.
+	To use most of the functions, you must have 'GRASS' 8.0 or higher. On
+	Windows, 'GRASS' can be installed with the stand-alone installer or the
+	'OSGeo4W' installer.
 Depends:
 	R (>= 4.0.0)
 Imports:

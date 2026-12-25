@@ -2,7 +2,7 @@ home:
   title: Faster Raster and Spatial Vector Processing Using 'GRASS'
   description: Processing of large-in-memory/large-on disk rasters.
 
-url: https://github.com/adamlilith/fasterRaster
+url: https://adamlilith.github.io/fasterRaster/
 
 template:
   bootstrap: 5
@@ -264,7 +264,7 @@ reference:
   - compositeRGB
   - plotRGB
   - vegIndex
-- titles: SpatRasters
+- title: SpatRasters
 - contents:
   - bioclims
   - fragmentation

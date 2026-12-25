@@ -6,7 +6,7 @@
 \alias{fasterRaster}
 \title{"fasterRaster": Faster raster and spatial vector processing using "GRASS"}
 \description{
-\strong{fasterRaster}: Processing of large-in-memory/-on disk rasters and spatial vectors in using \strong{GRASS}. Most functions in the \strong{terra} and \strong{sf} packages are recreated. Processing of medium-sized and smaller spatial objects will nearly always be faster using \strong{terra} or \strong{sf}. To use most of the functions you must have the stand-alone version of \strong{GRASS} version 8.3 or higher (not the \strong{OSGeoW4} installer version). Note that due to differences in how \strong{GRASS}, \strong{terra}, and \strong{sf} were implemented, results will not always be strictly comparable between functions for the same operation.
+\strong{fasterRaster}: Processing of large-in-memory/-on disk rasters and spatial vectors in using \strong{GRASS}. Most functions in the \strong{terra} and \strong{sf} packages are recreated. Processing of medium-sized and smaller spatial objects will nearly always be faster using \strong{terra} or \strong{sf}. To use most of the functions you must have \strong{GRASS} version 8.3 or higher. On Windows, \strong{GRASS} can be installed with the stand-alone installer or the \strong{OSGeo4W} installer. Note that due to differences in how \strong{GRASS}, \strong{terra}, and \strong{sf} were implemented, results will not always be strictly comparable between functions for the same operation.
 
 Please see and cite: Smith, A.B. 2025. fasterRaster: GIS in R using GRASS for large vectors and rasters. \emph{Transactions in GIS} 30:e70238. \doi{10.1111/tgis.70238}, Open-access preprint: \doi{10.31223/X52R0M}.
 \subsection{Most useful tutorials and functions:}{
