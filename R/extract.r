@@ -167,6 +167,16 @@ methods::setMethod(
             )
             method <- unique(unlist(grassStats[fun]))
 
+            srcs <- sources(x)
+            # large values in integer rasters cause overflow when calculating these statistics
+            if (any(method %in% c("variance", "stddev", "coeff_var"))) {
+
+                srcs <- .doubleIfLarge(srcs)
+                srcDoubles <- setdiff(srcs, sources(x))
+                if (length(srcDoubles) > 0L) on.exit(.rm(srcDoubles, type = "raster", warn = FALSE), add = TRUE)
+
+            }
+
             if (!.vHasDatabase(y)) .vAttachDatabase(y)
 
             for (i in seq_len(nLayers)) {
@@ -176,7 +186,7 @@ methods::setMethod(
 
                 args <- list(
                     cmd = "v.rast.stats",
-                    raster = sources(x)[i],
+                    raster = srcs[i],
                     map = sources(y),
                     column_prefix = prefix,
                     method = method,

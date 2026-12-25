@@ -85,6 +85,16 @@ methods::setMethod(
 	fun <- unique(fun)
 	if (any(fun == "quantile") && any(probs < 0) | any(probs > 1)) stop("The value for `probs` must be in the range [0, 1].")
 	
+	# large values in integer rasters cause overflow when calculating these statistics
+	if (any(fun %in% c("cv", "cvpop", "sd", "sdpop", "var", "varpop"))) {
+
+		srcIn <- src
+		src <- .doubleIfLarge(srcIn)
+		srcDoubles <- setdiff(src, srcIn)
+		if (length(srcDoubles) > 0L) on.exit(.rm(srcDoubles, type = "raster", warn = FALSE), add = TRUE)
+
+	}
+
 	versionNumber <- grassInfo("versionNumber")
 
 	out <- data.frame()
@@ -270,7 +280,7 @@ methods::setMethod(
 					mean. <- as.numeric(mean.)
 
 					srcSS <- .makeSourceName("r_mapcalc", "rast")
-					ex <- paste0(srcSS, " = (", sources(x)[i], " - ", mean., ")^2")
+					ex <- paste0(srcSS, " = (", src[i], " - ", mean., ")^2")
 					
 					.r.mapcalc(ex = ex)
 				
