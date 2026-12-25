@@ -67,7 +67,6 @@ methods::setMethod(
 
 	opts <- faster()
 	grassDir <- opts$grassDir
-	addonsDir <- opts$addonsDir
 	workDir <- 	opts$workDir
 	mapset <- "PERMANENT"
 
@@ -80,7 +79,6 @@ methods::setMethod(
 		# suppressWarnings(
 		# 	session <- .startGRASS(
 		# 		gisBase = grassDir,
-		# # 		addon_base = addonsDir,
 		# 		home = workDir,
 		# 		gisDbase = workDir, # ?
 		# 		SG = emptyRast,

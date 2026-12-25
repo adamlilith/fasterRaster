@@ -14,7 +14,6 @@
 
 		faster(
 			grassDir = paste0("C:/Program Files/GRASS GIS ", ver),
-			addonsDir = "C:/Users/adame/AppData/Roaming/GRASS8/addons",
 			memory = 1024 * 8,
 			cores = 2,
 			useDataTable = TRUE,
@@ -27,7 +26,6 @@
 
 		faster(
 			grassDir = paste0("C:/OSGeo4W/apps/grass/grass", ver),
-			addonsDir = "C:/Users/adame/AppData/Roaming/GRASS8/addons",
 			memory = 1024 * 8,
 			cores = 2,
 			useDataTable = TRUE,

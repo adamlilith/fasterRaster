@@ -17,6 +17,7 @@ o `as.points()` no longer returns points along holes in polygons that do not bel
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  
 o `spatSample()` for a `GVector` no longer adds a column named `xy` when `xy = TRUE` and `values = TRUE`, and now works when `zlim` is specified.  
 o `kernel()` now uses Silverman's rule to select the bandwidth when using the (default) Epanechnikov kernel with `optimize = TRUE` and `h = NULL`, as documented. Previously, it used 1/5th of the shorter side of the extent, so **output from default settings will differ from previous versions**.  
+o Removed the `addonsDir` option from `faster()`. It had no effect, because **fasterRaster** uses the default **GRASS** addons folder. Code that sets this option will still run, but will show a warning.  
 o Updates to run with **GRASS** 8.5 and 8.6.  
 
 # fasterRaster 8.4.1.3 (2026-11-24)

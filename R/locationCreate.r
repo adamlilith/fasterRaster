@@ -109,7 +109,6 @@ methods::setMethod(
 
 	opts <- faster()
 	grassDir <- opts$grassDir
-	addonsDir <- opts$addonsDir
 	workDir <- opts$workDir
 
 	if (is.na(grassDir)) stop("You must specify the folder in which GRASS is installed using faster().")
@@ -144,7 +143,6 @@ methods::setMethod(
 	suppressWarnings(
 		session <- .startGRASS(
 			gisBase = grassDir,
-			# addon_base = addonsDir,
 			home = workDir,
 			gisDbase = workDir, # ?
 			SG = emptyRast,
