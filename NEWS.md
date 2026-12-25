@@ -15,6 +15,8 @@ o `convHull()`, `delaunay()`, `droplevels()`, `extend()`, `neighborhoodMatrix()`
 o `nonnacell()` and `droplevels()` now always use the entire raster. Previously, if a smaller raster had just been used, `nonnacell()` could count too few cells, and `droplevels()` could drop levels that were in the raster.  
 o On Linux and macOS, returning to a raster or vector with a different coordinate reference system no longer sometimes fails with "There appears to be an active GRASS session in selected mapset". `.startGRASS()` now uses the ID of the **R** process instead of a random number to lock **GRASS** mapsets, and unlocks the mapset it leaves.  
 o `convHull()` with `by` now names each hull in the output list by its group and warns if a group is skipped because it has too few locations. The help file now says that the output is a list.  
+o `rbind()` now stops with an error if polygons in different `GVector`s overlap. Previously, the area of overlap could be lost without an error.  
+o `rbind()` no longer duplicates the geometries of the first `GVector`. Previously, this could give, for example, too many points or lines that were too long.  
 o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  
 o `aggregate()` for a `GVector` no longer fails with "Column <fr> not found".  
 o `smoothGeom()` no longer fails if `dist` is not specified.  
