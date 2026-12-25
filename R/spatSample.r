@@ -405,21 +405,20 @@ methods::setMethod(
 
 	do.call(rgrass::execGRASS, args = args)
 
-	# return coordinates
-	if (xy) coords <- .crdsVect(src, z = is.3d(x), gtype = "points")
+	# get coordinates... points have a z-coordinate only if `zlim` is specified
+	if (xy | values) coords <- .crdsVect(src, z = !is.null(zlim), gtype = "points")
 
 	# extract values from vector
 	if (values) {
 
-		if (!xy) coords <- .crdsVect(x = src, z = !is.null(zlim), gtype = "points")
-		vals <- .extractFromVect(x, y = coords, xy = xy)
+		vals <- .extractFromVect(x, y = coords[ , 1L:2L, drop = FALSE], xy = FALSE)
 		vals$id.y <- NULL
 
 	} # if wanting values
 
 	out <- NULL
 	if (xy & values) {
-		out <- cbind(xy, vals)
+		out <- cbind(data.table::as.data.table(coords), vals)
 	} else if (!xy & values) {
 		out <- vals
 	} else if (xy & !values) {
