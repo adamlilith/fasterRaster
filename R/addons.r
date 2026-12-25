@@ -2,8 +2,8 @@
 #'
 #' @description These functions handle **GRASS** addons, which are optional tools that can be installed. Most functions in **fasterRaster** rely on "base" **GRASS** tools (not addons), but a few do.
 #'
-#' * `addons()`: Either lists all installed addons or verifies if one or more specific addons are installed. An addon that **GRASS** lists as installed is ignored if its program is missing from the addons folder.
-#' * `installAddon()`: Installs a **GRASS** addon. An addon typically only needs installed once. You can install an addon, quit and restart **R**, attach **fasterRaster**, and any installed addons can be used without using this function again. 
+#' * `addons()`: Either lists all installed addons or verifies if one or more specific addons are installed. An addon is installed if its program is in the addons folder, even if **GRASS** does not list it.
+#' * `installAddon()`: Installs a **GRASS** addon. An addon typically only needs installed once. You can install an addon, quit and restart **R**, attach **fasterRaster**, and any installed addons can be used without using this function again. On Windows, if the **GRASS** tool `g.extension` cannot install the addon, it is downloaded from the **GRASS** website (<https://grass.osgeo.org/addons/grass8/binaries/>).
 #' * `removeAddon()`: Delete an installed addon from your system.
 #'
 #' **GRASS** must be running to use these functions, so use [fast()] at least once beforehand.
@@ -24,11 +24,8 @@ addons <- function(x = NULL) {
 	.prepareAddonTools()
 	out <- rgrass::execGRASS("g.extension", flags = "a", intern = TRUE)
 	
-	# GRASS keeps listing an addon if its files were deleted without using "g.extension", so also look for the program. Addons for the GRASS GUI ("wx.") have no program.
-	if (nzchar(Sys.getenv("GRASS_ADDON_BASE"))) {
-		hasProgram <- vapply(out, function(addon) length(.addonPrograms(addon)) > 0L, logical(1L))
-		out <- out[hasProgram | startsWith(out, "wx.")]
-	}
+	# The list kept by GRASS can include addons with files that were deleted and lack addons installed without "g.extension", so use the programs in the addons folder. Addons for the GRASS GUI ("wx.") have no program, so rely on the list for them.
+	if (nzchar(Sys.getenv("GRASS_ADDON_BASE"))) out <- c(.addonsWithPrograms(), out[startsWith(out, "wx.")])
 
 	if (is.null(x)) {
 		out <- sort(out)
@@ -62,9 +59,17 @@ installAddon <- function(x, check = TRUE) {
 	# remove addon before re-installing
 	if (addons(x)) removeAddon(x, check = FALSE)
 
-	rgrass::execGRASS("g.extension", operation = "add", extension = x, flags = .quiet())
+	messages <- .runAddonInstaller(x)
 	success <- addons(x)
-	if (!success) warning("Addon could not be installed.")
+
+	# "g.extension" in GRASS 8.5.0 for Windows seeks addons on a server that does not have them for this version (https://github.com/OSGeo/grass/issues/7590)
+	if (!success && .Platform$OS.type == "windows") {
+		downloadError <- .downloadAddonWindows(x)
+		success <- is.null(downloadError)
+		messages <- c(messages, downloadError)
+	}
+
+	if (!success) warning("Addon could not be installed. Messages from the installation:\n", paste(messages, collapse = "\n"))
 	invisible(success)
 
 }
@@ -101,6 +106,93 @@ removeAddon <- function(x, check = TRUE) {
 
 	if (!grassStarted()) stop("GRASS has not been started. Use faster() to set the folder in which GRASS is installed, then fast() at least once to start GRASS.")
 	.resetBatchTools()
+
+}
+
+#' Install an addon with "g.extension" and capture its messages
+#'
+#' @description [rgrass::execGRASS()] does not return error messages on Windows, so it is only used here to compose the command.
+#'
+#' @param x Character: Name of one addon.
+#'
+#' @returns Character vector with the output and error messages of `g.extension`.
+#'
+#' @noRd
+.runAddonInstaller <- function(x) {
+
+	command <- rgrass::doGRASS("g.extension", operation = "add", extension = x, flags = .quiet())
+	tool <- attr(command, "cmd")
+
+	# a non-zero exit status causes a warning, but installAddon() checks if the addon was installed
+	tryCatch(
+		suppressWarnings(
+			system2(tool, substring(command, nchar(tool) + 2L), stdout = TRUE, stderr = TRUE)
+		),
+		error = conditionMessage
+	)
+
+}
+
+#' Install an addon for Windows from the "GRASS" website
+#'
+#' @description The compiled addon is downloaded from the folder that `g.extension` uses in newer versions of **GRASS**. There is a different folder for each version of **GRASS** and for the OSGeo4W and conda distributions. The stand-alone installer uses the OSGeo4W build.
+#'
+#' @param x Character: Name of one addon.
+#' @param gisBase Character: Path to the **GRASS** installation.
+#' @param addonsPath Character: Path to the **GRASS** addons folder.
+#'
+#' @returns `NULL` if the addon was installed. Otherwise, a character with the reason it was not.
+#'
+#' @noRd
+.downloadAddonWindows <- function(
+	x,
+	gisBase = Sys.getenv("GISBASE"),
+	addonsPath = Sys.getenv("GRASS_ADDON_BASE")
+) {
+
+	# the file has the version and the revision (e.g., "8.5.0 exported")
+	version <- readLines(file.path(gisBase, "etc", "VERSIONNUMBER"), warn = FALSE)[1L]
+	version <- sub("^([0-9A-Za-z.]+).*$", "\\1", version)
+
+	# a conda environment has a folder named "conda-meta" above the GRASS folder
+	folder <- normalizePath(gisBase, winslash = "/")
+	isConda <- FALSE
+	while (!isConda && dirname(folder) != folder) {
+		folder <- dirname(folder)
+		isConda <- dir.exists(file.path(folder, "conda-meta"))
+	}
+	platform <- if (isConda) "conda-win-64" else "osgeo4w-x86_64"
+
+	url <- paste0("https://grass.osgeo.org/addons/grass", substr(version, 1L, 1L), "/binaries/", platform, "/", version, "/", x, ".zip")
+	zipFile <- tempfile("fasterRaster-addon-", fileext = ".zip")
+	on.exit(unlink(zipFile), add = TRUE)
+
+	# download.file() and unzip() report the reason for a failure in a warning
+	tryCatch(
+		{
+			utils::download.file(url, zipFile, mode = "wb", quiet = TRUE)
+			dir.create(addonsPath, showWarnings = FALSE, recursive = TRUE)
+			utils::unzip(zipFile, exdir = addonsPath)
+			NULL
+		},
+		error = function(e) paste0("Could not install ", url, ": ", conditionMessage(e)),
+		warning = function(w) paste0("Could not install ", url, ": ", conditionMessage(w))
+	)
+
+}
+
+#' List the addons that have a program in the addons folder
+#'
+#' @returns Character vector.
+#'
+#' @noRd
+.addonsWithPrograms <- function() {
+
+	files <- list.files(file.path(Sys.getenv("GRASS_ADDON_BASE"), c("bin", "scripts")))
+
+	# Names of GRASS tools start with these prefixes. Other files, like libraries, can be in the same folders.
+	files <- files[grepl("^(d|db|g|i|m|p|ps|r|r3|s|t|v)\\.", files)]
+	unique(sub("\\.(exe|bat|py)$", "", files))
 
 }
 
