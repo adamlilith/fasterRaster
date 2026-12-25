@@ -17,6 +17,10 @@ o `crds()` and `st_coordinates()` now return one row per point for "points" `GVe
 o `aggregate()` for a `GVector` no longer fails with "Column <fr> not found".  
 o `smoothGeom()` no longer fails if `dist` is not specified.  
 o `extract()` with a "points" `GVector` returns one row per point, in the order of the geometries, so values always match the coordinates when `xy = TRUE`.  
+o `[` for a `GVector` now always returns the geometries that match the rows of the data table. Previously, if **GRASS** stored geometries in a different order from the table, it could return the wrong geometries with no error, so **results from subsetting a "polygons" or "lines" `GVector` may differ from previous versions**.  
+o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` no longer fails when `overlap = TRUE` (the default), and returns one row per geometry. Previously, `overlap = FALSE` returned one row per subgeometry.  
+o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` now works for `fun = "sd"`, `"var"`, and `"cv"`. Columns are in the order of `fun`.  
+o `extract()` from a `GRaster` now uses the entire raster, even if a smaller raster was used beforehand.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  

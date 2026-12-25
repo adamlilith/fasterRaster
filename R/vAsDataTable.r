@@ -37,7 +37,8 @@
 			flags = "overwrite",
 			intern = TRUE
 		)
-		out <- data.table::fread(tf)
+		# large whole numbers are read as "integer64" by default, which gives wrong values if the bit64 package is not installed
+		out <- data.table::fread(tf, integer64 = "numeric")
 	
 	}
 

@@ -40,7 +40,7 @@
 #'
 #' @param ... Arguments to pass to [project()]. This is used only if extracting from a `GRaster` at locations specified by a `GVector`, and they have a different coordinate reference system. In this case, users should specify the `wrap` argument to [project()].
 #'
-#' @returns A `data.frame` or `data.table`. If `y` is a "points" `GVector`, the output has one row per point, so a "multipart" geometry has as many rows as it has points. Rows are in the order of the geometries to which the points belong. When `x` is a `GVector`, the `id.y` column is the index of the point (not of the geometry).
+#' @returns A `data.frame` or `data.table`. If `y` is a "points" `GVector`, the output has one row per point, so a "multipart" geometry has as many rows as it has points. Rows are in the order of the geometries to which the points belong. If `y` is a "lines" or "polygons" `GVector`, the output has one row per geometry, in the order of the geometries. When `x` is a `GVector`, the `id.y` column is the index of the point (not of the geometry).
 #'
 #' @example man/examples/ex_extract.r
 #'
@@ -82,6 +82,7 @@ methods::setMethod(
     }
 
     compareGeom(x, y)
+    .region(x) # otherwise, only cells in the current region are used
 
     nLayers <- nlyr(x)
     gtype <- geomtype(y)
@@ -97,9 +98,6 @@ methods::setMethod(
             for (i in seq_len(numGeoms)) {
             
                 yy <- y[i]
-                yy <- .aggregate(yy, gtype = "polygons", dissolve = FALSE)
-                yy <- makeGVector(yy)
-                
                 thisOut <- extract(
                     x = x, y = yy,
                     fun = fun,
@@ -136,12 +134,9 @@ methods::setMethod(
                 "quantile"
             )
 
-            fun <- omnibus::pmatchSafe(fun, funs)
-
-            # get sample versions
-            sampleSd <- any(fun == "sd")
-            sampleVar <- any(fun == "var")
-            sampleCv <- any(fun == "cv")
+            # `useFirst` so that "sd", "var", and "cv" are not confused with "sdpop", "varpop", and "cvpop"
+            # match one at a time because pmatchSafe() can return more than two values in a different order
+            fun <- vapply(fun, omnibus::pmatchSafe, character(1L), table = funs, useFirst = TRUE, USE.NAMES = FALSE)
 
             if (any(fun == "quantile")) {
                 
@@ -151,85 +146,83 @@ methods::setMethod(
             
             }
 
-            method <- fun
-            method <- method[!(method %in% c("sd", "var", "cv"))]
-            method[method == "countNonNA"] <- "number"
-            method[method == "countNA"] <- "null_cells"
-            method[method == "min"] <- "minimum"
-            method[method == "max"] <- "maximum"
-            method[method == "mean"] <- "average"
-            method[method == "sdpop"] <- "stddev"
-            method[method == "varpop"] <- "variance"
-            method[method == "cvpop"] <- "coeff_var"
-            method[method == "quantile"] <- "percentile"
-        
-            method <- unique(method)
+            # GRASS statistics needed for each function
+            # GRASS does not calculate sample statistics, so these are calculated from the population variance
+            grassStats <- list(
+                countNonNA = "number",
+                countNA = "null_cells",
+                min = "minimum",
+                max = "maximum",
+                range = "range",
+                mean = "average",
+                sd = c("number", "variance"),
+                sdpop = "stddev",
+                var = c("number", "variance"),
+                varpop = "variance",
+                cv = c("number", "variance", "average"),
+                cvpop = "coeff_var",
+                sum = "sum",
+                median = "median",
+                quantile = "percentile"
+            )
+            method <- unique(unlist(grassStats[fun]))
+
+            if (!.vHasDatabase(y)) .vAttachDatabase(y)
 
             for (i in seq_len(nLayers)) {
 
+                # long enough to avoid matching columns made by previous calls, which stay in the table
                 prefix <- omnibus::rstring(1L)
 
-                if (length(method) > 0L) {
-                    
-                    if (!.vHasDatabase(y)) .vAttachDatabase(y)
+                args <- list(
+                    cmd = "v.rast.stats",
+                    raster = sources(x)[i],
+                    map = sources(y),
+                    column_prefix = prefix,
+                    method = method,
+                    flags = c(.quiet())
+                )
+                if (gtype == "lines") args$flags <- c(args$flags, "d")
+                if (any(method == "percentile")) args$percentile <- prob
+                do.call(rgrass::execGRASS, args = args)
 
-                    args <- list(
-                        cmd = "v.rast.stats",
-                        raster = sources(x)[i],
-                        map = sources(y),
-                        column_prefix = prefix,
-                        method = method,
-                        flags = c(.quiet())
-                    )
-                    if (gtype == "lines") args$flags <- c(args$flags, "d")
-                    if (any(method == "percentile")) args$percentile <- prob
-                    do.call(rgrass::execGRASS, args = args)
+                extracted <- .vAsDataTable(y)
 
-                    extracted <- .vAsDataTable(y)
+                # The table can have one row per subgeometry, so keep one row per geometry.
+                # If the table was made by .vAttachDatabase(), geometries are indexed by "cat_", and "cat" is just the row number.
+                geomIndex <- if (any(names(extracted) == "cat_")) extracted$cat_ else extracted$cat
+                extracted <- extracted[match(sort(unique(geomIndex)), geomIndex)]
 
-                } else {
-                    extracted <- data.table::data.table(NULL)
+                # keep only columns made by this call
+                extracted <- extracted[ , startsWith(names(extracted), paste0(prefix, "_")), with = FALSE]
+                names(extracted) <- sub(names(extracted), pattern = paste0(prefix, "_"), replacement = "")
+                names(extracted)[startsWith(names(extracted), "percentile")] <- "percentile"
+
+                if (any(fun %in% c("sd", "var", "cv"))) {
+                    n <- as.numeric(extracted$number)
+                    sampleVar <- ifelse(n > 1, extracted$variance * n / (n - 1), NA_real_)
                 }
 
-                # sample SD, var, CV
-                if (sampleSd | sampleVar | sampleCv) {
-                    
-                    sampleStats <- .sampleStatsFromRast(i = i, x = x, y = y, fun = fun, extracted = extracted, prefix = prefix)
-                    extracted <- cbind(extracted, sampleStats)
-                    
-                }
-
-                extracted <- extracted[!duplicated(extracted)]
-
-                if (any(names(extracted) == "cat")) extracted$cat <- NULL
-                if (any(names(extracted) == "cat_")) extracted$cat_ <- NULL
-                nms <- names(extracted)
-                nms <- gsub(nms, pattern = paste0(prefix, "_"), replacement = "")
-
-                nms[nms == "number"] <- "countNonNA"
-                nms[nms == "null_cells"] <- "countNA"
-                nms[nms == "minimum"] <- "min"
-                nms[nms == "maximum"] <- "max"
-                nms[nms == "average"] <- "mean"
-                nms[nms == "stddev"] <- "sdpop"
-                nms[nms == "variance"] <- "varpop"
-                nms[nms == "coeff_var"] <- "cvpop"
-                nms[grepl(nms, pattern = "percentile")] <- "quantile"
-
-                names(extracted) <- nms
-
-                if (any(fun == "cvpop")) {
-                    cvpop <- NULL
-                    extracted[ , cvpop := cvpop / 100]
-                }
-
-                extracted <- extracted[ , ..fun]
-                names(extracted) <- paste0(names(x)[i], "_", names(extracted))
+                thisOut <- lapply(fun, function(thisFun) {
+                    if (thisFun == "var") {
+                        sampleVar
+                    } else if (thisFun == "sd") {
+                        sqrt(sampleVar)
+                    } else if (thisFun == "cv") {
+                        sqrt(sampleVar) / extracted$average
+                    } else if (thisFun == "cvpop") {
+                        extracted$coeff_var / 100 # GRASS reports a percentage
+                    } else {
+                        extracted[[grassStats[[thisFun]]]]
+                    }
+                })
+                names(thisOut) <- paste0(names(x)[i], "_", fun)
+                thisOut <- data.table::as.data.table(thisOut)
 
                 if (i == 1L) {
-                    out <- extracted
+                    out <- thisOut
                 } else {
-                    out <- cbind(out, extracted)
+                    out <- cbind(out, thisOut)
                 }
 
             } # next raster layer
@@ -261,105 +254,6 @@ methods::setMethod(
 
     } # EOF
 )
-
-#' Function to calculate sample sd, variance, and CV from raster
-#'
-#' @noRd
-.sampleStatsFromRast <- function(i, x, y, fun, extracted, prefix) {
-
-    ### calculate variance
-    x2 <- x[[i]]^2
-
-    # n * SUM(x^2)
-    if (any(fun == "countNonNA")) {
-        
-        count <- extracted[[paste0(prefix, "_number")]]
-
-        numer1 <- extract(
-            x = x2,
-            y = y,
-            fun = "sum"
-        )
-
-        numer1 <- numer1[[1L]]
-        numer1 <- numer1 * count
-
-    
-    } else {
-
-        numer1 <- extract(
-            x = x2,
-            y = y,
-            fun = c("countNonNA", "sum")
-        )
-
-        count <- numer1[[paste0(names(x2), "_countNonNA")]]
-        count <- as.numeric(count) # avoid integer overflow
-        sums <- numer1[[paste0(names(x2), "_sum")]]
-        sums <- as.numeric(sums)
-        numer1 <- count * sums
-
-    }
-
-    # (SUM(x))^2
-    if (!any(fun == "sum")) {
-
-        numer2 <- extract(
-            x = x[[i]],
-            y = y,
-            fun = "sum"
-        )
-        numer2 <- numer2[[paste0(names(x), "_sum")]]
-
-    } else {
-        numer2 <- extracted[[paste0(prefix, "_sum")]]
-    }
-
-    numer2 <- as.numeric(numer2)
-    numer2 <- numer2^2
-
-    denom <- count * (count - 1)
-    variance <- (numer1 - numer2) / denom
-
-    ### calculate mean for CV
-    if (any(fun == "cv")) {
-    
-        if (any(fun == "mean")) {
-            means <- extracted[[paste0(prefix, "_average")]]
-        } else {
-        
-            means <- extract(
-                x = x[[i]],
-                y = y,
-                fun = "mean"
-            )
-
-            means <- means[[paste0(names(x), "_mean")]]
-        
-        }
-    
-    }
-
-    thisExtracted <- data.table::data.table(NULL)
-
-    if (any(fun == "var")) {
-        var <- NULL
-        thisExtracted[ , var := variance]
-    }
-
-    if (any(fun == "sd")) {
-        sd <- NULL
-        thisExtracted[ , sd := sqrt(variance)]
-    }
-
-    if (any(fun == "cv")) {
-        cv <- NULL
-        thisExtracted[ , cv := sqrt(variance) / means]
-    }
-
-    thisExtracted
-
-}
 
 #' @aliases extract
 #' @rdname extract
