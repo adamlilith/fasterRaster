@@ -54,7 +54,9 @@ methods::setMethod(
 
 			if (out[i] == "CELL") {
 			
-				if (min[i] >= 0L & max[i] <= 255L) {
+				if (is.na(min[i])) { # all cells are NA
+					out[i] <- if (type == "GDAL") { "Int32" } else { "INT4S" }
+				} else if (min[i] >= 0L & max[i] <= 255L) {
 					out[i] <- if (type == "GDAL") { "Byte" } else { "INT1U" }
 				} else if (min[i] >= 0L & max[i] <= 65534L) {
 					out[i] <- if (type == "GDAL") { "UInt16" } else { "INT2U" }

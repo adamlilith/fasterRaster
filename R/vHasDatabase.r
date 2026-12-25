@@ -1,6 +1,6 @@
 #' Tests if a GRASS vector is linked to an attribute table
 #'
-#' @description **GRASS** vectors can be lined to one or more attribute tables, or "databases.". This function tests to see if the vector does indeed have a database. This function is typically used by developers.
+#' @description **GRASS** vectors can be lined to one or more attribute tables, or "databases.". This function tests to see if the vector has a database in layer 1, which is the only layer **fasterRaster** uses. This function is typically used by developers.
 #'
 #' @param x A `GVector` or the [sources()] name of a vector in **GRASS**.
 #'
@@ -25,12 +25,7 @@
 		intern = TRUE
 	)
 
-	if (length(info) < 1L) {
-		FALSE
-	} else if (length(info) > 1L) {
-		any(grepl(info, pattern = "is connected by"))
-	} else {
-		!grepl(info, pattern = "is not connected to a database")
-	}
+	# fasterRaster only uses tables in layer 1, but some tools, like v.to.points, make a table only in layer 2
+	any(grepl(info, pattern = "^layer <1[/>]"))
 
 }

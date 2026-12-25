@@ -64,6 +64,9 @@ setMethod(
 		table <- as.data.frame(x)
 		.vAttachDatabase(x, table = table, replace = TRUE)
 
+	# a table attached earlier would be saved, even if it was since removed from the GVector with dropTable()
+	} else if (.vHasDatabase(x)) {
+		.vAttachDatabase(x, replace = TRUE)
 	}
 
 	### general arguments
@@ -71,10 +74,13 @@ setMethod(
 		cmd = "v.out.ogr",
 		input = sources(x),
 		output = filename,
-		flags = c(.quiet(), "s")
+		flags = .quiet()
 		# flags = c(.quiet(), "s", "c") # "c" ==> save geometries lacking a cat number
 	)
 	if (overwrite) args$flags <- c(args$flags, "overwrite")
+
+	# "s" ==> do not save category numbers (vect() and st_as_sf() sometimes need them)
+	if (!isTRUE(list(...)$keepCats)) args$flags <- c(args$flags, "s")
 
 	if (!is.null(format)) {
 
