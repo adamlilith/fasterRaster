@@ -82,6 +82,8 @@ methods::setMethod(
 #' @noRd
 .extend <- function(x, y, snap, fill) {
 
+    .locationRestore(x)
+
     # resolution of x
     ewres <- xres(x)
     nsres <- yres(x)

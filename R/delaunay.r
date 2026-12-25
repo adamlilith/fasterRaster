@@ -19,7 +19,9 @@ methods::setMethod(
 	definition = function(x) {
 
 	if (geomtype(x) != "points") stop("The vector must represent spatial points.")
-	
+
+	.locationRestore(x)
+
 	src <- .makeSourceName("v_delaunay", "vect")
 	args <- list(
 		cmd = "v.delaunay",
