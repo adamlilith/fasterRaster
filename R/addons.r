@@ -62,14 +62,16 @@ installAddon <- function(x, check = TRUE) {
 #' @export
 removeAddon <- function(x, check = TRUE) {
 
-	if (check) {
-		avails <- rgrass::execGRASS("g.extension", flags = c("a", .quiet()))
-		if (!(x %in% avails)) warning("The addon is not installed.")
+	if (check && !addons(x)) {
+		warning("The addon is not installed.")
 		return(invisible(FALSE))
 	}
 
-	rgrass::execGRASS("g.extension", operation = "removeadd", extension = x, flags = c(.quiet(), "f"))
-	invisible(TRUE)
+	# without the "f" flag, GRASS only lists the files it would remove
+	rgrass::execGRASS("g.extension", operation = "remove", extension = x, flags = c(.quiet(), "f"))
+	success <- !addons(x)
+	if (!success) warning("Addon could not be removed.")
+	invisible(success)
 
 }
 

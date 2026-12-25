@@ -2,6 +2,8 @@
 o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
 o On macOS, addons installed with **GRASS** 8.5 and later are found in their new default folder (e.g., `~/Library/GRASS/GRASS8/Addons8.5`).  
 o On Linux and macOS, addons already in the default **GRASS** addons folder are found when **fasterRaster** starts **GRASS**. Previously, this folder was sought inside the working folder.  
+o On Linux and macOS, the first addon installed goes into the default **GRASS** addons folder, which is created if it does not exist. Previously, it went into the working folder and was not found. Newly-installed addons can also be used without restarting **R**.  
+o `removeAddon()` now removes addons, and `installAddon()` can re-install an addon that is already installed. Previously, both failed.  
 o `centroids()` now reports the correct y-coordinates in the table of the output when the input is a `GRaster`. Previously, the `y` column held the volume of each clump.  
 
 # fasterRaster 8.4.1.3 (2026-11-24)
