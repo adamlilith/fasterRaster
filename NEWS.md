@@ -34,6 +34,8 @@ o `global()` and `zonal()` no longer round values to six significant digits.
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  
+o `fast()` now loads "points" and "lines" vectors, and any vector for which `snap` or `area` is specified, when they are in a UTM coordinate reference system. Previously, **GRASS** refused to load them because "Coordinate reference system of dataset does not appear to match current project". On Windows, the error was "argument is of length zero".  
+o `fast()` now stops with the messages from **GRASS** if a vector cannot be loaded on Windows.  
 o `spatSample()` for a `GVector` no longer adds a column named `xy` when `xy = TRUE` and `values = TRUE`, and now works when `zlim` is specified.  
 o `kernel()` now uses Silverman's rule to select the bandwidth when using the (default) Epanechnikov kernel with `optimize = TRUE` and `h = NULL`, as documented. Previously, it used 1/5th of the shorter side of the extent, so **output from default settings will differ from previous versions**.  
 o Removed the `addonsDir` option from `faster()`. It had no effect, because **fasterRaster** uses the default **GRASS** addons folder. Code that sets this option will still run, but will show a warning.  
