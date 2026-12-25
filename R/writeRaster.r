@@ -3,7 +3,7 @@
 #' @description
 #' This function saves a `GRaster` to disk directly from a **GRASS** session. It is faster than using [rast()], then saving the output of that to disk (because `rast()` actually save the raster to disk, anyway).
 #'
-#' The function will attempt to ascertain the file type to be ascertained from the file extension, but you can specify the format using the `format` argument (see entry for `...`). You can see a list of supported formats by simply using this function with no arguments, as in `writeRaster()`, or by consulting the online help page for the **GRASS** tool `r.out.gdal` (see `grassHelp("r.out.gdal")`). Only the `GeoTIFF` file format is guaranteed to work for multi-layered rasters.
+#' The file format is ascertained from the file extension, but you can specify the format using the `format` argument (see entry for `...`). You can see a list of supported formats by simply using this function with no arguments, as in `writeRaster()`. All of them can store multi-layered rasters, except for ASCII.
 #'
 #' The function will attempt to optimize the `datatype` argument, but this can take a long time. You can speed this up by setting `datatype` manually. Note that if you are saving a "stack" of `GRaster`s with different `datatype`s, the one with the highest information density will be used (e.g., low-bit integer < high-bit integer < floating-point < double-floating point). This can make rasters with lower datatypes much larger on disk. In these cases, it make be best to save rasters with similar `datatype`s together.
 #'
@@ -47,9 +47,12 @@
 #'
 #' @param ... Additional arguments. These can include:
 #' * `bigTiff`: Logical: If `TRUE`, and the file format is a GeoTIFF and would be larger than 4 GB (regardless of compression), then the file will be saved in BIGTIFF format.
-#' * `format`: Character, indicating file format. This is usually ascertained from the file extension, but in case this fails, it can be stated explicitly. When using other formats, you may have to specify the `createopts` argument, too (see help page for **GRASS** tool `r.out.gdal`). Two common formats include:
-#'    * `"GTiff"` (default): GeoTIFF `filename` ends in `.tif`.
-#'    * `"ASC"`: ESRI ASCII grid `filename` ends in `.asc`. The coordinate reference system is saved in an accompanying `.prj` file.
+#' * `format`: Character, indicating file format. This is usually ascertained from the file extension, but it can be stated explicitly. Case is ignored. The formats are:
+#'    * `"GTiff"`: GeoTIFF. `filename` ends in `.tif` or `.tiff`.
+#'    * `"HFA"`: Erdas Imagine. `filename` ends in `.img`.
+#'    * `"RRASTER"`: R raster, as used by the **raster** and **terra** packages. `filename` ends in `.grd`. Cell values are saved in an accompanying `.gri` file.
+#'    * `"ASC"`: ESRI ASCII grid. `filename` ends in `.asc`. The coordinate reference system is saved in an accompanying `.prj` file.
+#' * `createopt`: Character vector: Options for creating the file, in the form `"NAME=VALUE"`. These depend on the format, and are described in the **GDAL** documentation. This is ignored for ASCII files.
 #' * `precision`: Numeric: For ASCII files, the number of significant digits of non-integer values. 32-bit values have 7 digits and 64-bit values have 16. By default, all digits are saved.
 #'
 #' @returns A `GRaster` (invisibly). A raster is also saved to disk.
@@ -125,9 +128,15 @@ setMethod(
 		extension <- tolower(extension)
 		
 		format <- if ("format" %in% names(dots)) tolower(dots$format) else extension
-		ascii <- format %in% c("asc", "asci", "ascii")
+		formats <- .rasterFormats()
+		index <- which(vapply(formats$aliases, function(aliases) format %in% aliases, logical(1L)))
+		if (length(index) == 0L) {
+			stop("Cannot ascertain a supported file format from the file extension or argument `format`. Supported formats are:\n  ", paste0(formats$format, " (", formats$extension, ")", collapse = "\n  "))
+		}
 
-		geotiff <- ("format" %in% names(dots) && tolower(dots$format) == "gtiff") | extension == "tif" | extension == "tiff"
+		gdalFormat <- formats$format[index]
+		ascii <- gdalFormat == "ASC"
+		geotiff <- gdalFormat == "GTiff"
 
 		### save
 		if (ascii) {
@@ -166,7 +175,7 @@ setMethod(
 
 			thisFlags <- c(flags, "c")
 
-			## if multi-layered raster stack, then group first... only guaranteed to work with GeoTIFFs
+			## if multi-layered raster stack, then group first
 			if (nLayers > 1L) {
 
 				srcGroup <- .makeSourceName("i_group", type = "group")
@@ -265,7 +274,7 @@ setMethod(
 			# 	if (warn) warning("Argument `datatype` does not match the data type of the raster. Data may be lost.")
 			# }
 
-			if (!("createopt" %in% names(dots))) createopt <- NULL
+			createopt <- dots$createopt
 
 			# GeoTIFF options
 			if (geotiff) {
@@ -283,8 +292,6 @@ setMethod(
 				if (datatype %in% c("Byte", "UInt16", "Int16", "Int32")) createopt <- c(createopt, "PREDICTOR=2")
 				if (datatype %in% c("Float32", "Float64")) createopt <- c(createopt, "PREDICTOR=3")
 				
-				createopt <- unique(createopt)
-				createopt <- paste(createopt, collapse=",")
 
 				# mm <- minmax(x)
 				# metaopt <- paste0("TIFFTAG_MINSAMPLEVALUE=", paste(mm[1L, ], collapse=","))
@@ -297,16 +304,17 @@ setMethod(
 			}
 
 			# save
-			rgrass::execGRASS(
+			args <- list(
 				cmd = "r.out.gdal",
 				input = src,
 				output = filename,
 				type = datatype,
-				format = "GTiff",
-				createopt = createopt,
+				format = gdalFormat,
 				# metaopt = 'TIFFTAG_IMAGEDESCRIPTION="TEST',
 				flags = thisFlags
 			)
+			if (!is.null(createopt)) args$createopt <- paste(unique(createopt), collapse = ",")
+			do.call(rgrass::execGRASS, args = args)
 
 			if (names) .saveNames(x = x, filename = filename)
 
@@ -391,15 +399,8 @@ setMethod(
 	signature(x = "missing", filename = "missing"),
 	function(x, filename) {
 	
-	forms <- rgrass::execGRASS(
-		cmd = "r.out.gdal",
-		flags = "l",
-		intern = TRUE
-	)
-	
-	forms <- forms[forms != "Supported formats:"]
-	forms <- trimws(forms)
-	forms <- sort(forms)
+	formats <- .rasterFormats()
+	forms <- paste0(formats$format, " (", formats$extension, "): ", formats$description)
 	formsHeader <- c("Supported raster file formats:", forms)
 	cat(paste(formsHeader, collapse = "\n"))
 	cat("\n")
@@ -408,6 +409,28 @@ setMethod(
 	
 	} # EOF
 )
+
+#' Raster file formats that writeRaster() can save
+#'
+#' @returns A `data.frame` with the name of the format, file extension, description, and a list-column with lowercase values of file extensions and names that indicate the format.
+#'
+#' @noRd
+.rasterFormats <- function() {
+
+	out <- data.frame(
+		format = c("GTiff", "HFA", "RRASTER", "ASC"),
+		extension = c(".tif", ".img", ".grd", ".asc"),
+		description = c("GeoTIFF", "Erdas Imagine", "R raster", "ESRI ASCII grid (one layer only)")
+	)
+	out$aliases <- list(
+		c("gtiff", "geotiff", "tif", "tiff"),
+		c("hfa", "img"),
+		c("rraster", "grd"),
+		c("asc", "asci", "ascii")
+	)
+	out
+
+}
 
 ### save "names" file for each layer of a raster
 .saveNames <- function(x, filename) {

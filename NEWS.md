@@ -45,6 +45,8 @@ o `activeCat()<-` no longer fails if a layer that is not being changed is not ca
 o `writeRaster()` no longer fails when saving to ASCII (`.asc`) files. Files are saved in the ESRI ASCII grid format, along with a `.prj` file with the coordinate reference system.  
 o `writeRaster()` and `rast()` no longer fail for integer rasters that have only `NA` cells.  
 o `activeCats()` with `names = TRUE` now returns the name of the active column. Previously, it returned the name of the column before it.  
+o `writeRaster()` can now save Erdas Imagine (`.img`) and R raster (`.grd`) files. Previously, every format except GeoTIFF failed. The function now stops with an informative error if the format is not supported, and `writeRaster()` with no arguments lists only the formats that can be used.  
+o `writeRaster()` now accepts `createopt`, which passes options for creating a file to **GDAL**. Previously, using it caused an error.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  
