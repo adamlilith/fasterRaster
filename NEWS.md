@@ -7,6 +7,7 @@ o `removeAddon()` now removes addons, and `installAddon()` can re-install an add
 o On Windows, `addons()`, `installAddon()`, and `removeAddon()` no longer fail with "'g.extension.exe' not found" if a **GRASS** tool was called before **GRASS** was started. If **GRASS** has not been started, these functions now say so.  
 o `addons()` now reports the addons that have a program in the addons folder. Previously, it relied on a list kept by **GRASS**, which can be out of date. `removeAddon()` now deletes programs on Windows that **GRASS** has no record of installing.  
 o On Windows, `installAddon()` now works with **GRASS** 8.5.0. The **GRASS** tool `g.extension` seeks addons for this version on a server that does not have them, so they are now downloaded from the **GRASS** website if this fails. The addons folder is created if it does not exist.  
+o On Windows, functions that use compiled addons, like `centroids()`, no longer fail with "not parsed" if the addon warns that it was built against a different version of **GRASS**.  
 o `installAddon()` now shows the messages from **GRASS** if an addon cannot be installed.  
 o `centroids()` now reports the correct y-coordinates in the table of the output when the input is a `GRaster`. Previously, the `y` column held the volume of each clump.  
 o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  

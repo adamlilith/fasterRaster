@@ -225,9 +225,31 @@ removeAddon <- function(x, check = TRUE) {
 .addons <- function(x) {
 
 	installed <- addons(x)
-	if (!installed) {
-		installAddon(x, check = FALSE)
-	}
+	if (!installed) installed <- installAddon(x, check = FALSE)
+	if (installed) .parseAddon(x)
+
+}
+
+#' Read the description of an addon without warnings from "GRASS"
+#'
+#' @description Before **rgrass** runs a tool for the first time in an **R** session, it asks the tool for a description in XML and stores it. The addons for **GRASS** 8.5.0 on Windows were compiled with a different label for the same version of **GRASS**, so they warn that they were "built against version 8d6ceba but trying to use version 8.5.0". On Windows, this warning can be mixed with the XML, and **rgrass** then fails with "not parsed". This function has **rgrass** store the description while warnings are turned off.
+#'
+#' @param x Character: Name of one installed addon.
+#'
+#' @returns The description (invisibly).
+#'
+#' @noRd
+.parseAddon <- function(x) {
+
+	verbosity <- Sys.getenv("GRASS_VERBOSE", unset = NA)
+	on.exit(
+		if (is.na(verbosity)) Sys.unsetenv("GRASS_VERBOSE") else Sys.setenv(GRASS_VERBOSE = verbosity),
+		add = TRUE
+	)
+
+	# GRASS shows warnings unless this is negative
+	Sys.setenv(GRASS_VERBOSE = "-1")
+	invisible(rgrass::parseGRASS(x))
 
 }
 
