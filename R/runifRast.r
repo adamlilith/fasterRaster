@@ -46,7 +46,7 @@ methods::setMethod(
 		ex <- paste0(srcs[i], " = float(rand(", low, " + 0.1, ", high, " + 0.1) - 0.1)")
         args <- list(
             cmd = "r.mapcalc",
-            expression = ex,
+            expression = .mapcalcNumbers(ex),
             flags = c(.quiet(), "overwrite")
         )
 

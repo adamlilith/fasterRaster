@@ -126,7 +126,7 @@ methods::setMethod(
 			args <- list(
 				cmd = "r.univar",
 				map = src[i],
-				flags = c(.quiet(), "r"),
+				flags = c(.quiet(), "r", "g"), # "g" ==> report values with full precision
 				Sys_show.output.on.console = FALSE,
 				echoCmd = FALSE,
 				intern = TRUE
@@ -176,48 +176,30 @@ methods::setMethod(
 
 			thisFun <- fun[countFun]
 
-			pattern <- if (thisFun == "meanAbs") {
-				"mean of absolute values: "
-			} else if (thisFun == "mean") {
-				"mean: "
-			} else if (thisFun == "min") {
-				"minimum: "
-			# } else if (thisFun == "countNA") {
-				# "total null cells: "
-			} else if (thisFun == "range") {
-				"range: "
+			# name of the statistic in output from r.univar
+			grassStat <- if (thisFun == "meanAbs") {
+				"mean_of_abs"
 			} else if (thisFun == "sdpop") {
-				"standard deviation: "
+				"stddev"
 			} else if (thisFun == "varpop") {
-				"variance: "
-			} else if (thisFun == "sum") {
-				"sum: "
+				"variance"
+			} else if (thisFun %in% c("mean", "min", "median", "sum")) {
+				thisFun
 			} else { 
 				NA
 			}
 			
-			if (!is.na(pattern)) {
+			if (!is.na(grassStat)) {
 			
-				this <- info[grepl(info, pattern=pattern)]
-				this <- sub(this, pattern = pattern, replacement = "")
-				this <- as.numeric(this)
+				this <- .univarStat(info, grassStat)
 
 			} else {
 			
-				# r.stats returns "nan" if all vales on the raster are the same... but the minimum is the given value, so use that
+				# r.univar returns "nan" if all values on the raster are the same... but the minimum is the given value, so use that
 				if (thisFun == "max") {
 				
-					pattern <- "maximum: "
-					this <- info[grepl(info, pattern = pattern)]
-					this <- strsplit(this, split=":")[[1L]][2L]
-					this <- as.numeric(this)
-
-					if (is.nan(this)) {
-						pattern <- "minimum: "
-						this <- info[grepl(info, pattern = pattern)]
-						this <- strsplit(this, split=":")[[1L]][2L]
-						this <- as.numeric(this)
-					}
+					this <- .univarStat(info, "max")
+					if (is.nan(this)) this <- .univarStat(info, "min")
 					
 				} else if (thisFun == "quantile") {
 				
@@ -232,52 +214,13 @@ methods::setMethod(
 					this <- do.call(rbind, this)
 					this <- this[ , 3L, drop = TRUE]
 					
-				} else if (thisFun == "median") {
-				
-					pattern <- "median \\(even number of cells\\): "
-
-					this <- info[grepl(info, pattern = pattern)]
-
-					if (length(this) == 0L) {
-
-						pattern <- "median \\(odd number of cells\\): "
-
-						this <- info[grepl(info, pattern = pattern)]
-
-					}
-
-					this <- sub(this, pattern = pattern, replacement = "")
-					this <- as.numeric(this)
-
-				# } else if (thisFun == "countNonNA") {
-				
-				# 	pattern <- "total null and non-null cells: "
-				# 	this1 <- info[grepl(info, pattern=pattern)]
-				# 	this1 <- sub(this1, pattern=pattern, replacement="")
-				# 	this1 <- as.numeric(this1)
-					
-				# 	pattern <- "total null cells: "
-				# 	this2 <- info[grepl(info, pattern=pattern)]
-				# 	this2 <- sub(this2, pattern=pattern, replacement="")
-				# 	this2 <- as.numeric(this2)
-					
-				# 	this <- this1 - this2
-					
 				} else if (thisFun == "cvpop") {
 				
-					pattern <- "variation coefficient: "
-					this <- info[grepl(info, pattern=pattern)]
-					this <- sub(this, pattern=pattern, replacement="")
-					this <- sub(this, pattern="%", replacement="")
-					this <- as.numeric(this)
-					this <- this / 100
+					this <- .univarStat(info, "coeff_var") / 100 # GRASS reports a percentage
 					
 				} else if (thisFun == "cv") {
 				
-					pattern <- "mean: "
-					mean. <- info[grepl(info, pattern = pattern)]
-					mean. <- sub(mean., pattern = pattern, replacement="")
-					mean. <- as.numeric(mean.)
+					mean. <- .univarStat(info, "mean")
 
 					srcSS <- .makeSourceName("r_mapcalc", "rast")
 					ex <- paste0(srcSS, " = (", src[i], " - ", mean., ")^2")
@@ -286,7 +229,7 @@ methods::setMethod(
 				
 					args <- list(
 						cmd = "r.univar",
-						flags = c("r", .quiet()),
+						flags = c("r", "g", .quiet()),
 						map = srcSS,
 						nprocs = faster("cores"),
 						Sys_show.output.on.console = FALSE,
@@ -299,31 +242,15 @@ methods::setMethod(
 					thisInfo <- do.call(rgrass::execGRASS, args = args)
 					on.exit(.rm(srcSS, type = "raster", warn = FALSE), add = TRUE)
 
-					pattern <- "sum: "
-					ss <- thisInfo[grepl(info, pattern=pattern)]
-					ss <- sub(ss, pattern=pattern, replacement="")
-					ss <- as.numeric(ss)
+					ss <- .univarStat(thisInfo, "sum")
 
-					pattern <- "total null and non-null cells: "
-					n1 <- thisInfo[grepl(thisInfo, pattern=pattern)]
-					n1 <- sub(n1, pattern=pattern, replacement="")
-					n1 <- as.numeric(n1)
-					
-					pattern <- "total null cells: "
-					n2 <- thisInfo[grepl(thisInfo, pattern=pattern)]
-					n2 <- sub(n2, pattern=pattern, replacement="")
-					n2 <- as.numeric(n2)
-					
-					n <- n1 - n2
+					n <- .univarStat(thisInfo, "n")
 					stdev <- sqrt(ss / (n - 1))
 					this <- stdev / mean.
 
 				} else if (thisFun %in% c("var", "sd")) {
 	
-					pattern <- "mean: "
-					mean. <- info[grepl(info, pattern = pattern)]
-					mean. <- sub(mean., pattern = pattern, replacement="")
-					mean. <- as.numeric(mean.)
+					mean. <- .univarStat(info, "mean")
 
 					srcSS <- .makeSourceName("r_mapcalc", "raster")
 					
@@ -332,7 +259,7 @@ methods::setMethod(
 
 					args <- list(
 						cmd = "r.univar",
-						flags = c("r", .quiet()),
+						flags = c("r", "g", .quiet()),
 						map = srcSS,
 						nprocs = faster("cores"),
 						Sys_show.output.on.console = FALSE,
@@ -345,14 +272,9 @@ methods::setMethod(
 					thisInfo <- do.call(rgrass::execGRASS, args = args)
 					on.exit(.rm(srcSS, type = "raster", warn = FALSE), add = TRUE)
 
-					pattern <- "sum: "
-					ss <- thisInfo[grepl(info, pattern=pattern)]
-					ss <- sub(ss, pattern=pattern, replacement="")
-					ss <- as.numeric(ss)
+					ss <- .univarStat(thisInfo, "sum")
 
-					# NB need to convert to numeric to obviate overflow
-					n <- .nonnacell(x[[i]], warn = FALSE, nLayers = 1)
-
+					n <- .univarStat(thisInfo, "n")
 					this <- ss / (n - 1)
 					if (thisFun == "sd") this <- sqrt(this)
 
@@ -374,6 +296,22 @@ methods::setMethod(
 
 	rownames(out) <- names(x)
 	out
+
+}
+
+#' Get a statistic from output of r.univar when using the "g" flag
+#'
+#' @param info Character vector: Output from `r.univar`.
+#' @param stat Character: Name of the statistic in the output.
+#'
+#' @returns Numeric.
+#'
+#' @noRd
+.univarStat <- function(info, stat) {
+
+	pattern <- paste0("^", stat, "=")
+	out <- info[grepl(info, pattern = pattern)]
+	as.numeric(sub(out, pattern = pattern, replacement = ""))
 
 }
 

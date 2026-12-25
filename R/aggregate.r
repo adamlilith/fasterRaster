@@ -65,7 +65,7 @@ methods::setMethod(
 	} else if (fun == "varpop") {
 		fun <- "variance"
 	} else if (fun == "sdpop") {
-		fun <- "stdev"
+		fun <- "stddev"
 	} else if (fun == "quantile") {
 		
 		if (is.null(prob)) stop("A value must be specified for `prob` if the aggregating function is `quantile`.")

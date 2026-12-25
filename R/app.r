@@ -120,7 +120,7 @@ methods::setMethod(
 
 	args <- list(
 		cmd = "r.mapcalc",
-		expression = fun,
+		expression = .mapcalcNumbers(fun),
 		flags = c(.quiet(), "overwrite")
 	)
 	if (grassInfo("versionNumber") >= 8.5) args$nprocs <- faster("cores")
