@@ -42,6 +42,9 @@ o `aggregate()` for a `GRaster` no longer adds an empty row or column when the s
 o `writeRaster()` and `rast()` no longer fail for integer rasters that have a maximum of 255 and `NA` cells. These are saved as `INT2U` (`UInt16`).  
 o `writeRaster()` now uses specific integer types in `datatype` (e.g., `INT4S`). Previously, it saved 64-bit floating-point values. As a result, the function now fails if values do not fit in the type or if the raster is not an integer raster.  
 o `activeCat()<-` no longer fails if a layer that is not being changed is not categorical, and can now set the active column by name.  
+o `writeRaster()` no longer fails when saving to ASCII (`.asc`) files. Files are saved in the ESRI ASCII grid format, along with a `.prj` file with the coordinate reference system.  
+o `writeRaster()` and `rast()` no longer fail for integer rasters that have only `NA` cells.  
+o `activeCats()` with `names = TRUE` now returns the name of the active column. Previously, it returned the name of the column before it.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  

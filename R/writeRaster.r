@@ -49,9 +49,8 @@
 #' * `bigTiff`: Logical: If `TRUE`, and the file format is a GeoTIFF and would be larger than 4 GB (regardless of compression), then the file will be saved in BIGTIFF format.
 #' * `format`: Character, indicating file format. This is usually ascertained from the file extension, but in case this fails, it can be stated explicitly. When using other formats, you may have to specify the `createopts` argument, too (see help page for **GRASS** tool `r.out.gdal`). Two common formats include:
 #'    * `"GTiff"` (default): GeoTIFF `filename` ends in `.tif`.
-#'    * `"ASC"`: ASCII `filename` ends in `.asc`
-#' * Additional arguments to send to **GRASS** modules `r.out.gdal` and `r.out.ascii`.
-#' * `precision`: Numeric: For ASCII files, you may need to state the number of significant digits. 32-bit values have 7 digits and 64-bit values have 16. So in these cases the argument would be `precision=7` or `precision=16`.
+#'    * `"ASC"`: ESRI ASCII grid `filename` ends in `.asc`. The coordinate reference system is saved in an accompanying `.prj` file.
+#' * `precision`: Numeric: For ASCII files, the number of significant digits of non-integer values. 32-bit values have 7 digits and 64-bit values have 16. By default, all digits are saved.
 #'
 #' @returns A `GRaster` (invisibly). A raster is also saved to disk.
 #'
@@ -125,11 +124,8 @@ setMethod(
 		extension <- .fileExt(filename)
 		extension <- tolower(extension)
 		
-		ascii <- if ("format" %in% names(dots)) {
-			if (("format" %in% names(dots) && tolower(dots$format) %in% c("asc", "asci", "ascii")) || extension %in% c("asc", "asci", "ascii")) { TRUE } else { FALSE }
-		} else {
-			FALSE
-		}
+		format <- if ("format" %in% names(dots)) tolower(dots$format) else extension
+		ascii <- format %in% c("asc", "asci", "ascii")
 
 		geotiff <- ("format" %in% names(dots) && tolower(dots$format) == "gtiff") | extension == "tif" | extension == "tiff"
 
@@ -138,13 +134,31 @@ setMethod(
 			
 			if (nlyr(x) > 1L) stop("Cannot save multi-layer GRaster as a single ASCII file. Save each layer individually.")
 			
-			rgrass::execGRASS(
-				dmc = "r.out.ascii",
-				input = x,
+			# Not using r.out.ascii because terra and GDAL read NAs in its format as 0
+			grassType <- datatype(x, "GRASS")
+			asciiType <- c(CELL = "Int32", FCELL = "Float32", DCELL = "Float64")[[grassType]]
+
+			# value that represents NA must not be in the raster
+			minVal <- minmax(x)["min", 1L]
+			nodata <- if (is.na(minVal) || minVal > -9999) {
+				-9999
+			} else if (grassType == "CELL") {
+				-2147483648 # GRASS uses this for NA, so it cannot be a value
+			} else {
+				-10^(ceiling(log10(-minVal)) + 1)
+			}
+
+			args <- list(
+				cmd = "r.out.gdal",
+				input = sources(x),
 				output = filename,
-				flags = flags,
-				...
+				type = asciiType,
+				format = "AAIGrid",
+				nodata = nodata,
+				flags = c(flags, "c")
 			)
+			if ("precision" %in% names(dots)) args$createopt <- paste0("SIGNIFICANT_DIGITS=", dots$precision)
+			do.call(rgrass::execGRASS, args = args)
 
 			if (names) .saveNames(x = x, filename = filename)
 
@@ -194,6 +208,11 @@ setMethod(
 			bounds <- minmax(x)
 			mins <- bounds["min", ]
 			maxs <- bounds["max", ]
+
+			# layers with only NA cells have no minimum or maximum and fit in any type
+			allNA <- is.na(mins)
+			mins[allNA] <- 0
+			maxs[allNA] <- 0
 
 			if (specificInteger) {
 				# already converted to a GDAL type
