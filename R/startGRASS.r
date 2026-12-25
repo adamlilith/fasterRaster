@@ -12,7 +12,7 @@
 #' @param home Character or `NULL`: Folder in which to create the "GISRC" file. If `NULL`, this is `HOME` on Unix systems and `USERPROFILE` on Windows.
 #' @param SG A `SpatRaster` or `NULL`: Used to define the default region and coordinate reference system of a new location.
 #' @param gisDbase Character or `NULL`: **GRASS** database folder. If `NULL`, `tempdir` is used.
-#' @param addon_base Character or `NULL`: Folder with **GRASS** addons. If `NULL`, the default folder is used (see `.defaultAddonsPath()`). On Windows, it is ignored if it does not exist.
+#' @param addon_base Character or `NULL`: Folder with **GRASS** addons. If `NULL`, the default folder is used (see `.defaultAddonsPath()`).
 #' @param location,mapset Character or `NULL`: Names of the **GRASS** location and mapset. If `NULL`, random names are used.
 #' @param override Logical: If `TRUE`, allow an existing "GISRC" file and **GRASS** session to be overwritten.
 #' @param use_g.dirseps.exe Logical: If `TRUE` (default), normalize Windows paths.
@@ -391,24 +391,18 @@
 
 #' Set the path to the "GRASS" addons folder
 #'
-#' @description On Linux and macOS, the paths are set even if the folders do not exist, as **GRASS** does when it starts itself. The **GRASS** tool `g.extension` creates the folders when the first addon is installed, and the addon can then be used without restarting **R**. On Windows, folders that do not exist are ignored.
+#' @description The paths are set even if the folders do not exist, as **GRASS** does when it starts itself. The folders are created when the first addon is installed, and the addon can then be used without restarting **R**.
 #'
 #' @param addon_base Character: Path to the **GRASS** addons folder.
 #'
-#' @returns The addons path, or `NULL` if the folder is ignored (invisibly).
+#' @returns The addons path (invisibly).
 #'
 #' @noRd
 .setAddonsPath <- function(addon_base) {
 
-	isWindows <- .Platform$OS.type == "windows"
-	if (isWindows && !dir.exists(addon_base)) return(invisible(NULL))
-
 	Sys.setenv(GRASS_ADDON_BASE = addon_base)
-
-	binPath <- file.path(addon_base, "bin")
-	scriptsPath <- file.path(addon_base, "scripts")
-	if (!isWindows || dir.exists(scriptsPath)) .prependPath("PATH", scriptsPath)
-	if (!isWindows || dir.exists(binPath)) .prependPath("PATH", binPath)
+	.prependPath("PATH", file.path(addon_base, "scripts"))
+	.prependPath("PATH", file.path(addon_base, "bin"))
 
 	invisible(addon_base)
 
