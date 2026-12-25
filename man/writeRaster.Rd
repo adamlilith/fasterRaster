@@ -74,10 +74,9 @@
 \item \code{format}: Character, indicating file format. This is usually ascertained from the file extension, but in case this fails, it can be stated explicitly. When using other formats, you may have to specify the \code{createopts} argument, too (see help page for \strong{GRASS} tool \code{r.out.gdal}). Two common formats include:
 \itemize{
 \item \code{"GTiff"} (default): GeoTIFF \code{filename} ends in \code{.tif}.
-\item \code{"ASC"}: ASCII \code{filename} ends in \code{.asc}
+\item \code{"ASC"}: ESRI ASCII grid \code{filename} ends in \code{.asc}. The coordinate reference system is saved in an accompanying \code{.prj} file.
 }
-\item Additional arguments to send to \strong{GRASS} modules \code{r.out.gdal} and \code{r.out.ascii}.
-\item \code{precision}: Numeric: For ASCII files, you may need to state the number of significant digits. 32-bit values have 7 digits and 64-bit values have 16. So in these cases the argument would be \code{precision=7} or \code{precision=16}.
+\item \code{precision}: Numeric: For ASCII files, the number of significant digits of non-integer values. 32-bit values have 7 digits and 64-bit values have 16. By default, all digits are saved.
 }}
 }
 \value{

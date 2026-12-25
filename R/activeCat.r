@@ -60,7 +60,7 @@ methods::setMethod(
 		facts <- is.factor(x)
 		if (any(facts)) {
 			for (i in which(facts)) {
-				out[i] <- names(cats(x)[[i]])[activeCat(x, layer = i)]
+				out[i] <- names(cats(x)[[i]])[x@activeCat[i]]
 			}
 		}
 	}
