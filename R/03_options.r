@@ -26,11 +26,6 @@
 #'     * Linux: `"/usr/local/grass"`
 #'     * Linux: `"/usr/local/grass84"`
 #'
-#' * `addonsDir` (character): Folder in which **GRASS** addons are stored. If `NA` and `grassDir` is not `NA`, this will be assumed to be `file.path(grassDir, "addons")`. The default values is `NA`. This will vary by operating system, and look something like:
-#'     * Windows: `addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"`
-#'     * MacOS: `addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/Addons8.5"`
-#'     * Linux: `addonsDir <- "/home/<username>/.grass8/addons"`
-#'
 #' * `cores` (integer/numeric integer): Number of processor cores to use on a task. The default is 2. Some **GRASS** modules are parallelized.
 #'
 #' * `memory` (integer/numeric): The amount of memory to allocate to a task, in GB, for **GRASS**. The default is 2048 MB (i.e., 2 GB). Some **GRASS** modules can take advantage of more memory.
@@ -99,6 +94,17 @@ faster <- function(
 
 	# opts <- list(...)
 
+	# `addonsDir` was an option in previous versions, so ignore it instead of failing
+	if (any(names(opts) %in% "addonsDir")) {
+
+		warning("Option `addonsDir` has been removed and is ignored. fasterRaster uses the default GRASS addons folder.")
+		opts <- opts[!(names(opts) %in% "addonsDir")]
+
+		# below, having no options to set means "set all options"
+		if (length(opts) == 0L) return(invisible(faster()))
+
+	}
+
 	namesOfOpts <- .namesOfOptions()
 	if (!is.null(opts) && any(!(names(opts) %in% namesOfOpts))) stop("Invalid option(s): ", paste(names(opts[!(opts %in% namesOfOpts)]), collapse=", "))
 	
@@ -115,18 +121,6 @@ faster <- function(
 			opts$grassDir <- NA_character_
 			warning("`grassDir` is invalid. This directory does not exist. Value has been set to NA.")
 		}
-	}
-
-	error <- paste0("Option `addonsDir` must be NULL or a single character string. The default is `", .addonsDirDefault(), "`.")
-	if (any(names(opts) %in% "addonsDir")) {
-		if (!is.na(opts$addonsDir)) {
-   			if (!is.character(opts$addonsDir) || length(opts$addonsDir) != 1L) stop(error)
-		}
-
-	} else if ((any(names(opts) %in% "grassDir") && !is.na(opts$grassDir)) & (is.null(.fasterRaster$options$addonsDir) || is.na(.fasterRaster$options$addonsDir))) {
-	
-		opts$addonsDir <- file.path(opts$grassDir, "addons")
-	
 	}
 
 	error <- paste0("Option `workDir` must be a single character string. The default is\n  ", .workDirDefault(), ".")

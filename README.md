@@ -46,26 +46,22 @@ You can get the latest stable release using:
 You can install `GRASS` from [https://grass.osgeo.org/download](https://grass.osgeo.org/download). This will likely require you to use the OSGeo4W installer, which can install a wide range of GIS software. Follow the directions there.
 
 # Connecting to `GRASS` and starting `fasterRaster`
-To allow `fasterRaster` to find `GRASS`, you need to tell it where `GRASS` is installed on your system and where it keeps its addons folder (the latter part is optional, but some functions will not work without the addons folder). Where `grassDir` is installed will depend on your operating system and how you installed `GRASS`.
+To allow `fasterRaster` to find `GRASS`, you need to tell it where `GRASS` is installed on your system. Where `grassDir` is installed will depend on your operating system and how you installed `GRASS`.
 
 ### `GRASS` installed on Windows
 On Windows, if you used the OSGeo installer (all versions >=8.5, but also available for versions before that), then the path should look something like this:
 ```
 grassDir <- "C:/OSGeo4W/apps/grass/grass85" # Windows
-addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"
 ```
 but if you used the standalone installer (only available for versions <= 8.4), your path will look something like:
 ```
 grassDir <- "C:/Program Files/GRASS GIS 8.4" # Windows
-addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"
 ```
-Note that the `addons` directory is the same between the two different ways to have **GRASS** installed.
 
 ### `GRASS` installed on a Mac
 The `GRASS` install path for MacOS will look something like:
 ```
 grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources"
-addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/Addons8.5"
 ```
 
 ### `GRASS` installed on Linux
@@ -73,8 +69,6 @@ The Linux install path can vary. Below are two variants for `grassDir`.
 ```
 grassDir <- "/usr/local/grass" # Linux
 grassDir <- "/usr/local/grass84" # Linux with version number
-
-addonsDir <- "/home/<username>/.grass8/addons"
 ```
 
 ## Starting `fasterRaster`
@@ -86,7 +80,7 @@ library(sf) # GIS for vectors
 library(fasterRaster)
 
 # required to run most fasterRaster functions
-faster(grassDir = grassDir, addonsDir = addonsDir)
+faster(grassDir = grassDir)
 ```
 # A worked example
 

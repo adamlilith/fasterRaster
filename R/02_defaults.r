@@ -2,7 +2,6 @@
 
 # global PUBLIC options
 .grassDirDefault <- function() NA_character_
-.addonsDirDefault <- function() NA_character_
 # .workDirDefault <- function() file.path(omnibus::forwardSlash(tempdir()), omnibus::rstring(1))
 .workDirDefault <- function() omnibus::forwardSlash(tempdir())
 
@@ -26,7 +25,6 @@
 	opts <- data.frame(
 		name = c(
 			"grassDir",
-			"addonsDir",
 			# "clean",
 			"verbose",
 			"debug",
@@ -38,7 +36,6 @@
 			"useDataTable"
 		),
 		type = c(
-			"character",
 			"character",
 			# "logical",
 			"logical",
