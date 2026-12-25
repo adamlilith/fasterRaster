@@ -71,11 +71,14 @@
 \item{...}{Additional arguments. These can include:
 \itemize{
 \item \code{bigTiff}: Logical: If \code{TRUE}, and the file format is a GeoTIFF and would be larger than 4 GB (regardless of compression), then the file will be saved in BIGTIFF format.
-\item \code{format}: Character, indicating file format. This is usually ascertained from the file extension, but in case this fails, it can be stated explicitly. When using other formats, you may have to specify the \code{createopts} argument, too (see help page for \strong{GRASS} tool \code{r.out.gdal}). Two common formats include:
+\item \code{format}: Character, indicating file format. This is usually ascertained from the file extension, but it can be stated explicitly. Case is ignored. The formats are:
 \itemize{
-\item \code{"GTiff"} (default): GeoTIFF \code{filename} ends in \code{.tif}.
-\item \code{"ASC"}: ESRI ASCII grid \code{filename} ends in \code{.asc}. The coordinate reference system is saved in an accompanying \code{.prj} file.
+\item \code{"GTiff"}: GeoTIFF. \code{filename} ends in \code{.tif} or \code{.tiff}.
+\item \code{"HFA"}: Erdas Imagine. \code{filename} ends in \code{.img}.
+\item \code{"RRASTER"}: R raster, as used by the \strong{raster} and \strong{terra} packages. \code{filename} ends in \code{.grd}. Cell values are saved in an accompanying \code{.gri} file.
+\item \code{"ASC"}: ESRI ASCII grid. \code{filename} ends in \code{.asc}. The coordinate reference system is saved in an accompanying \code{.prj} file.
 }
+\item \code{createopt}: Character vector: Options for creating the file, in the form \code{"NAME=VALUE"}. These depend on the format, and are described in the \strong{GDAL} documentation. This is ignored for ASCII files.
 \item \code{precision}: Numeric: For ASCII files, the number of significant digits of non-integer values. 32-bit values have 7 digits and 64-bit values have 16. By default, all digits are saved.
 }}
 }
@@ -85,7 +88,7 @@ A \code{GRaster} (invisibly). A raster is also saved to disk.
 \description{
 This function saves a \code{GRaster} to disk directly from a \strong{GRASS} session. It is faster than using \code{\link[=rast]{rast()}}, then saving the output of that to disk (because \code{rast()} actually save the raster to disk, anyway).
 
-The function will attempt to ascertain the file type to be ascertained from the file extension, but you can specify the format using the \code{format} argument (see entry for \code{...}). You can see a list of supported formats by simply using this function with no arguments, as in \code{writeRaster()}, or by consulting the online help page for the \strong{GRASS} tool \code{r.out.gdal} (see \code{grassHelp("r.out.gdal")}). Only the \code{GeoTIFF} file format is guaranteed to work for multi-layered rasters.
+The file format is ascertained from the file extension, but you can specify the format using the \code{format} argument (see entry for \code{...}). You can see a list of supported formats by simply using this function with no arguments, as in \code{writeRaster()}. All of them can store multi-layered rasters, except for ASCII.
 
 The function will attempt to optimize the \code{datatype} argument, but this can take a long time. You can speed this up by setting \code{datatype} manually. Note that if you are saving a "stack" of \code{GRaster}s with different \code{datatype}s, the one with the highest information density will be used (e.g., low-bit integer < high-bit integer < floating-point < double-floating point). This can make rasters with lower datatypes much larger on disk. In these cases, it make be best to save rasters with similar \code{datatype}s together.
 }
