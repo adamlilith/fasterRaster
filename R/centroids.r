@@ -38,6 +38,8 @@ methods::setMethod(
 	
 	.addons("v.centerpoint")
 
+	.locationRestore(x)
+
 	gtype <- geomtype(x)
 	
 	if (is.null(method)) {
