@@ -205,7 +205,7 @@ methods::setMethod(
 			src <- .makeSourceName("fast_r_external", type = "raster", n = 1L)
 			rgrass::execGRASS(
 				cmd = "r.external",
-				input = x,
+				input = .rastFileForGrass(x, xRast),
 				output = src,
 				flags = c(.quiet(), "overwrite", "o") # overriding projection check!
 			)
@@ -1042,3 +1042,27 @@ methods::setMethod(
 	
 }
 
+#' Save a raster to a new file if GRASS cannot read its data type
+#'
+#' @description **GRASS** reads unsigned 32-bit integers as signed integers, so `NA`s become -1 and large values become negative. It reads signed 8-bit integers incorrectly, and cannot read 64-bit integers. If a raster has one of these types, then this function saves it to a temporary file with a type that **GRASS** can read. Note that **terra** uses unsigned 32-bit integers when saving rasters with positive, whole numbers.
+#'
+#' @param x Character: Path and name of the raster file.
+#' @param xRast A `SpatRaster` made from `x`.
+#'
+#' @returns Character: `x` or the name of a temporary file.
+#'
+#' @noRd
+.rastFileForGrass <- function(x, xRast) {
+
+	datatypes <- terra::datatype(xRast)
+	if (!any(datatypes %in% c("INT1S", "INT4U", "INT8U", "INT8S"))) return(x)
+
+	# -2147483648 is used for NA
+	minMax <- terra::minmax(xRast, compute = TRUE)
+	fitsInteger <- all(startsWith(datatypes, "INT")) && all(abs(minMax) <= .Machine$integer.max, na.rm = TRUE)
+
+	out <- tempfile(fileext = ".tif")
+	terra::writeRaster(xRast, filename = out, datatype = if (fitsInteger) "INT4S" else "FLT8S")
+	out
+
+}

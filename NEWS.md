@@ -26,6 +26,11 @@ o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` no longer 
 o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` now works for `fun = "sd"`, `"var"`, and `"cv"`. Columns are in the order of `fun`.  
 o `extract()` from a `GRaster` now uses the entire raster, even if a smaller raster was used beforehand.  
 o `global()`, `zonal()`, `extract()`, `scale()`, `scalepop()`, and `princomp()` now calculate the correct standard deviation, variance, and coefficient of variation for integer rasters with values >46340 or <-46340. Previously, these could be wrong (often 0) with no error, because of integer overflow in **GRASS**.  
+o `fast()` no longer turns `NA`s into -1 when a `SpatRaster` held in memory has only positive, whole numbers, or when loading a file with an unsigned 32-bit integer data type (`INT4U`). Files with signed 8-bit (`INT1S`) and 64-bit (`INT8S` and `INT8U`) integer data types are now also loaded correctly.  
+o Arithmetic between a `GRaster` and a number now uses up to 15 significant digits of the number. Previously, numbers were rounded to four decimal places with no error (e.g., `x * 0.00001` was 0), so **output from arithmetic may differ from previous versions**.  
+o Large, round numbers and very small numbers no longer cause errors when used with `GRaster`s (e.g., `x > 100000` or `stretch(x, smax = 200000)`).  
+o `aggregate()` for a `GRaster` now works when `fun = "sdpop"`.  
+o `global()` and `zonal()` no longer round values to six significant digits.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  

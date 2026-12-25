@@ -114,7 +114,7 @@ methods::setMethod(
 		if (is.na(e2)) {
 			e2 <- "null()"
 		} else {
-			e2 <- formatC(e2, format = "f", drop0trailing = TRUE)
+			e2 <- as.character(e2) # 15 significant digits
 		}
 		
 		for (i in 1L:nlyr(e1)) {
@@ -160,7 +160,7 @@ methods::setMethod(
 		if (is.na(e2)) {
 			e2 <- "null()"
 		} else {
-			e2 <- formatC(e2, format = "f", drop0trailing = TRUE)
+			e2 <- as.character(e2) # 15 significant digits
 		}
 		
 		for (i in 1L:nlyr(e1)) {
@@ -206,7 +206,7 @@ methods::setMethod(
 		if (is.na(e1)) {
 			e1 <- "null()"
 		} else {
-			e1 <- formatC(e1, format = "f", drop0trailing = TRUE)
+			e1 <- as.character(e1) # 15 significant digits
 		}
 		oper <- as.vector(.Generic)[1L]
 		
@@ -251,7 +251,7 @@ methods::setMethod(
 		if (is.na(e1)) {
 			e1 <- "null()"
 		} else {
-			e1 <- formatC(e1, format = "f", drop0trailing = TRUE)
+			e1 <- as.character(e1) # 15 significant digits
 		}
 		
 		for (i in 1L:nlyr(e2)) {

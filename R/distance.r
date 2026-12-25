@@ -325,7 +325,7 @@ methods::setMethod(
 	
         rgrass::execGRASS(
             "r.mapcalc",
-            expression = ex,
+            expression = .mapcalcNumbers(ex),
             flags = c(.quiet(), "overwrite")
         )
         out <- srcOut
