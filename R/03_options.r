@@ -27,7 +27,7 @@
 #'     * Linux: `"/usr/local/grass84"`
 #'
 #' * `addonsDir` (character): Folder in which **GRASS** addons are stored. If `NA` and `grassDir` is not `NA`, this will be assumed to be `file.path(grassDir, "addons")`. The default values is `NA`. This will vary by operating system, and look something like:
-#'     * Windows: `addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"`
+#'     * Windows: `addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"`
 #'     * MacOS: `addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/Addons8.5"`
 #'     * Linux: `addonsDir <- "/home/<username>/.grass8/addons"`
 #'

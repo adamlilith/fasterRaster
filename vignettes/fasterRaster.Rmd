@@ -43,12 +43,12 @@ To allow `fasterRaster` to find `GRASS`, you need to tell it where `GRASS` is in
 On Windows, if you used the OSGeo installer (all versions >=8.5, but also available for versions before that), then the path should look something like this:
 ```{r grassDir_window_osgeo, eval = TRUE}
 grassDir <- "C:/OSGeo4W/apps/grass/grass85" # Windows
-addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"
+addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"
 ```
 but if you used the standalone installer (only available for versions <= 8.4), your path will look something like:
 ```{r grassDir_window_standalone, eval = FALSE}
 grassDir <- "C:/Program Files/GRASS GIS 8.4" # Windows
-addonsDir <- "C:\Users\<username>\AppData\Roaming\GRASS8\addons"
+addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"
 ```
 Note that the `addons` directory is the same between the two different ways to have **GRASS** installed.
 

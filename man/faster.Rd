@@ -26,7 +26,7 @@ Options include:
 }
 \item \code{addonsDir} (character): Folder in which \strong{GRASS} addons are stored. If \code{NA} and \code{grassDir} is not \code{NA}, this will be assumed to be \code{file.path(grassDir, "addons")}. The default values is \code{NA}. This will vary by operating system, and look something like:
 \itemize{
-\item Windows: \code{addonsDir <- "C:\\Users\\<username>\\AppData\\Roaming\\GRASS8\\addons"}
+\item Windows: \code{addonsDir <- "C:/Users/<username>/AppData/Roaming/GRASS8/addons"}
 \item MacOS: \code{addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/Addons8.5"}
 \item Linux: \code{addonsDir <- "/home/<username>/.grass8/addons"}
 }
