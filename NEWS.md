@@ -12,6 +12,8 @@ o `installAddon()` now shows the messages from **GRASS** if an addon cannot be i
 o `centroids()` now reports the correct y-coordinates in the table of the output when the input is a `GRaster`. Previously, the `y` column held the volume of each clump.  
 o `centroids()` for a `GVector` no longer fails with "Vector map not found" if a raster or vector with a different coordinate reference system was loaded or used after the `GVector` was made.  
 o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  
+o `aggregate()` for a `GVector` no longer fails with "Column <fr> not found".  
+o `smoothGeom()` no longer fails if `dist` is not specified.  
 o `extract()` with a "points" `GVector` returns one row per point, in the order of the geometries, so values always match the coordinates when `xy = TRUE`.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  

@@ -32,7 +32,11 @@ methods::setMethod(
 		extent <- ext(x, vector=TRUE)
 		xext <- extent[2L] - extent[1L]
 		yext <- extent[4L] - extent[3L]
-		zext <- diff(zext)
+		if (is.3d(x)) {
+			zext <- diff(zext(x))
+		} else {
+			zext <- NULL
+		}
 		dist <- 0.02 * min(xext, yext, zext, na.rm=TRUE)
 	} else {
 		if (dist < 0) stop("Argument `dist` must be > 0.")
