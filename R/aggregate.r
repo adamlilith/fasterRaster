@@ -234,7 +234,7 @@ methods::setMethod(
 	oldcats <- .vCats(src, db = FALSE)
 	if (length(oldcats) > 1L) {
 
-		table <- data.table::data.table(frid = rep(1L, length(oldcats)))
+		table <- data.table::data.table(fr = rep(1L, length(oldcats)))
 		.vAttachDatabase(src, table = table, replace = TRUE, cats = oldcats)
 
 		# newcats <- data.frame(oldfr = oldcats, fr = rep(1L, length(oldcats)))
