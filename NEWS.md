@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # fasterRaster 8.5.1.X (2026-XX-XX)
 o Now works with **GRASS** installed with the OSGeo4W installer *or* the standalone installer.  
 o On macOS, addons installed with **GRASS** 8.5 and later are found in their new default folder (e.g., `~/Library/GRASS/GRASS8/Addons8.5`).  
@@ -17,10 +16,7 @@ o `as.points()` no longer returns points along holes in polygons that do not bel
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  
 o `spatSample()` for a `GVector` no longer adds a column named `xy` when `xy = TRUE` and `values = TRUE`, and now works when `zlim` is specified.  
 o `kernel()` now uses Silverman's rule to select the bandwidth when using the (default) Epanechnikov kernel with `optimize = TRUE` and `h = NULL`, as documented. Previously, it used 1/5th of the shorter side of the extent, so **output from default settings will differ from previous versions**.  
-=======
-# fasterRaster 8.4.1.4 (2026-XX-XX)
 o Updates to run with **GRASS** 8.5 and 8.6.  
->>>>>>> Stashed changes
 
 # fasterRaster 8.4.1.3 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  
