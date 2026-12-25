@@ -17,7 +17,7 @@
 \arguments{
 \item{x}{A \code{GRaster}.}
 
-\item{lambda}{Either \code{NULL} (default), or a numeric value > 0: If \code{NULL}, then the function will use leave-one-out crossvalidation to find the optimal value.}
+\item{lambda}{Either \code{NULL} (default), or a single numeric value > 0: The Tykhonov regularization parameter, which controls smoothing. Larger values create smoother surfaces. If \code{NULL}, the default value used by \strong{GRASS} (0.01) is used. This argument is only used by the bilinear and bicubic methods. If it is set when using the RST method, it is ignored with a warning.}
 
 \item{method}{Character: Type of spline, either "\code{bilinear}" (default), "\code{bicubic}", or "\code{RST}" (regularized splines with tension). Partial matching is used and case is ignored.
 
@@ -56,6 +56,13 @@ rst <- fillNAs(elev, method = "rst")
 maps <- c(elev, bilinear, bicubic, rst)
 names(maps) <- c("original", "bilinear", "bicubic", "RST")
 plot(maps)
+
+### Use more smoothing:
+smooth <- fillNAs(elev, lambda = 1)
+
+# Compare less and more smoothing:
+minmax(bilinear)
+minmax(smooth)
 
 ### Constrain interpolated values to > 0
 constrained <- fillNAs(elev, min = 0)

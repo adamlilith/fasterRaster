@@ -21,6 +21,13 @@ maps <- c(elev, bilinear, bicubic, rst)
 names(maps) <- c("original", "bilinear", "bicubic", "RST")
 plot(maps)
 
+### Use more smoothing:
+smooth <- fillNAs(elev, lambda = 1)
+
+# Compare less and more smoothing:
+minmax(bilinear)
+minmax(smooth)
+
 ### Constrain interpolated values to > 0
 constrained <- fillNAs(elev, min = 0)
 
