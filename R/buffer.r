@@ -42,7 +42,7 @@
 #'
 #' @returns A `GRaster` or a `GVector`.
 #'
-#' @example man/examples/ex_buffer.R
+#' @example man/examples/ex_buffer.r
 #'
 #' @aliases buffer
 #' @rdname buffer

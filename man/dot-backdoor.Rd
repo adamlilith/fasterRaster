@@ -12,7 +12,7 @@
 \item{start}{Logical: If \code{TRUE}, start the \strong{GRASS} session by creating the \code{madElev} \code{GRaster}.}
 }
 \value{
-\code{TRUE} (invisibly).
+\code{TRUE} (invisibly) or an elevation \code{GRaster}.
 }
 \description{
 This is a secret function to be used for faster development of \strong{fasterRaster}. It calls \code{\link[=faster]{faster()}} to set the install directory for \strong{GRASS}, increases default memory, and number of cores. The function assumes development is on a Windows machine.
