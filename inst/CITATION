@@ -7,7 +7,7 @@ bibentry(
 	author = person(given = "Adam B.",
 				 family = "Smith",
 				 email = "adam.smith@mobot.org",
-				 comment = c(ORCID = "0000-0002-8215-2053")
+				 comment = c(ORCID = "0000-0002-6420-1659")
 			),
   journal  = "Transactions in GIS",
   year     = "2026",
