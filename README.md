@@ -65,7 +65,7 @@ Note that the `addons` directory is the same between the two different ways to h
 The `GRASS` install path for MacOS will look something like:
 ```
 grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources"
-addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/addons"
+addonsDir <- "/Users/<username>/Library/GRASS/GRASS8/Addons8.5"
 ```
 
 ### `GRASS` installed on Linux
