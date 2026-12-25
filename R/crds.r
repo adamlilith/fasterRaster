@@ -6,7 +6,7 @@
 #' @param z If `TRUE` (default), return x-, y-, and z-coordinates. If `FALSE`, just return x- and y-coordinates. For 2-dimensional objects, z-coordinates will all be 0.
 #' @param na.rm Logical: If `TRUE`, remove cells that are `NA` (`GRaster`s only).
 #'
-#' @returns A `matrix`, `data.frame`, or `list`.
+#' @returns A `matrix`, `data.frame`, or `list`. For a "points" `GVector`, the output has one row per point, so a "multipart" geometry has as many rows as it has points (i.e., the number of rows equals [nsubgeom()], not [ngeom()]). Rows are in the order of the geometries to which the points belong.
 #'
 #' @seealso [terra::crds()]
 #'
@@ -60,8 +60,7 @@ methods::setMethod(
 	signature = c(x = "GVector"),
 	function(x, z = is.3d(x)) {
 
-	cats <- if (geomtype(x) == "points") { 1:ngeom(x) } else { NULL }
-	.crdsVect(x, z = z, cats = cats)
+	.crdsVect(x, z = z)
 	
 	} # EOF
 )
@@ -70,8 +69,7 @@ methods::setMethod(
 #' @export
 st_coordinates <- function(x) {
 	if (inherits(x, "GVector")) {
-		cats <- if (geomtype(x) == "points") { 1:ngeom(x) } else { NULL }
-		.crdsVect(x, z = FALSE, cats = cats)
+		.crdsVect(x, z = FALSE)
 	} else {
 		sf::st_coordinates(x)
 	}
@@ -82,16 +80,16 @@ st_coordinates <- function(x) {
 #' @param x A GVector or [sources()] name of one.
 #' @param z T/F Extract z-coordinate?
 #' @param gtype Character: [geomtype()] of the vector.
-#' @param cats Either `NULL` (default), or a numeric/integer vector with one unique value per point in `x`. Used to speed attachment of a database to a points vector, which is needed to extract coordinates using `v.to.db`. If `NULL`, category values are obtained by querying the points vector (which can be slow).
+#'
+#' @returns A `matrix` or `data.table` with one row per point, ordered by geometry (category), then by order of the points in the vector. This must be the same order used by `.extractFromRasterAtPoints()`.
 #' 
 #' @noRd
-.crdsVect <- function(x, z, gtype = NULL, cats = NULL) {
+.crdsVect <- function(x, z, gtype = NULL) {
 
 	if (inherits(x, "GVector")) {
 		.locationRestore(x)
 		gtype <- geomtype(x)
 		src <- sources(x)
-		cats <- 1:nrow(x)
 	} else {
 		src <- x
 	}
@@ -114,31 +112,31 @@ st_coordinates <- function(x) {
 
 	} else if (gtype == "points") {
 
-		if (!.vHasDatabase(src)) .vAttachDatabase(src, cats = cats)
-
-		info <- rgrass::execGRASS(
-			cmd = "v.to.db",
-			map = src,
-			flags = c(.quiet(), "p"),
-			option = "coor",
+		# NB `v.to.db` skips points that share a category (i.e., multipart geometries), but `v.out.ascii` reports every point
+		temp <- tempfile(fileext = ".txt")
+		rgrass::execGRASS(
+			cmd = "v.out.ascii",
+			input = src,
+			output = temp,
 			type = "point",
-			intern = TRUE
+			format = "point",
+			separator = "pipe",
+			precision = 15,
+			flags = c(.quiet(), "overwrite")
 		)
 
-		info <- info[!grepl(info, pattern = "cat|x|y|z")]
-		info <- info[grepl(info, pattern = "\\|")]
-		# cutAt <- which(info == "Reading features...")
-		# if (length(cutAt) > 0L) info <- info[1L:(cutAt - 1L)]
-		
-		info <- strsplit(info, split = "\\|")
-		info <- lapply(info, as.numeric)
-		out <- do.call(rbind, info)
+		# columns are x, y, z (3D vectors only), and category
+		info <- data.table::fread(temp, sep = "|", header = FALSE)
+		unlink(temp)
+
+		cats <- info[[ncol(info)]]
+		out <- as.matrix(info)[order(cats), -ncol(info), drop = FALSE]
 		
 		if (z) {
-			out <- out[ , 2L:4L, drop = FALSE]
+			if (ncol(out) == 2L) out <- cbind(out, 0)
 			colnames(out) <- c("x", "y", "z")
 		} else {
-			out <- out[ , 2L:3L, drop = FALSE]
+			out <- out[ , 1L:2L, drop = FALSE]
 			colnames(out) <- c("x", "y")
 		}
 		

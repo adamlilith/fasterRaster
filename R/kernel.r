@@ -59,7 +59,7 @@ methods::setMethod(
 	
 		coords <- crds(x)
 		sds <- apply(coords, 2L, "sd")
-		n_1_6 <- nrow(x) ^ (1 / 6)
+		n_1_6 <- nrow(coords) ^ (1 / 6)
 		h <- 0.9 * min(sds[1L] / n_1_6, sds[2L] / n_1_6)
 
 	} else if (is.null(h)) {
