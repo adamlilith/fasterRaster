@@ -466,6 +466,9 @@
 
 	}
 
+	# The GRASS "etc/env.bat" also sets this. Without it, addons that were compiled with a different label for the version of GRASS fail instead of giving a warning.
+	if (!nzchar(Sys.getenv("GRASS_COMPATIBILITY_TEST"))) Sys.setenv(GRASS_COMPATIBILITY_TEST = "0")
+
 	# Paths are prepended, so the last one added is searched first. Addons are added first so that tools installed with GRASS have precedence.
 	.setAddonsPath(addon_base)
 	.prependPath("PATH", file.path(gisBase, "lib"))
