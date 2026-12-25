@@ -16,7 +16,7 @@
 #'    | ------------------ | ----------- | ----------- | ---------- | ------ |
 #'    | `integer`          | `INT1U`     | `CELL`      | `Byte`     | Integer values from 0 to 255 |
 #'    | `integer`          | `INT2U`     | `CELL`      | `UInt16`   | Integer values from 0 to 65,534 |
-#'    | `integer`          | `INT2S`     | `CELL`      | `Int16`    | Integer values from -32,767 to -32,767 |
+#'    | `integer`          | `INT2S`     | `CELL`      | `Int16`    | Integer values from -32,767 to 32,767 |
 #'    | `integer`          | `INT4S`     | `CELL`      | `Int32`    | Integer values from -2,147,483,647 to 2,147,483,647 |
 #'    | `float`            | `FLT4S`     | `FCELL`     | `Float32`  | Values from -3.4E+38 to 3.4E+38, including decimal values |
 #'    | `double`           | `FLT8S`     | `DCELL`     | `Float64`  | Values from -1.79E+308 to 1.79E+308, including decimal values |
@@ -171,25 +171,48 @@ setMethod(
 				src <- sources(x)
 			}
 			
-			# data type
+			# data type: specific integer types are used as-is
+			integerTypes <- c(INT1U = "Byte", INT2U = "UInt16", INT2S = "Int16", INT4S = "Int32")
+			if (!is.null(datatype) && all(datatype %in% c(names(integerTypes), integerTypes))) {
+
+				isTerra <- datatype %in% names(integerTypes)
+				datatype[isTerra] <- integerTypes[datatype[isTerra]]
+				datatype <- unique(datatype)
+
+				# if there is more than one type, use one that can hold the values of all of them
+				if (length(datatype) > 1L) {
+					datatype <- if (any(datatype %in% c("Int16", "Int32"))) "Int32" else "UInt16"
+				}
+				specificInteger <- TRUE
+
+			} else {
+				specificInteger <- FALSE
+			}
+
 			if (is.null(datatype)) datatype <- datatype(x, "GRASS")
 
 			bounds <- minmax(x)
 			mins <- bounds["min", ]
 			maxs <- bounds["max", ]
 
-			if (any(datatype %in% c("double", "FLT8S", "DCELL"))) {
+			if (specificInteger) {
+				# already converted to a GDAL type
+			} else if (any(datatype %in% c("double", "FLT8S", "DCELL"))) {
 
 				datatype <- "Float64"
 
-			} else if (any(datatype %in% c("float", "FLT4S", "FCELL"))) {
+			} else if (any(datatype %in% c("float", "FLT4S", "FCELL", "Float32"))) {
 
 				datatype <- "Float32"
 
 			} else if (any(datatype %in% c("factor", "integer", "logical", "CELL"))) {
 
 				if (all(mins >= 0L & maxs <= 255L)) {
-					datatype <- "Byte"
+
+					# 255 represents NA in "Byte" rasters, so cannot also be a value if there are NA cells
+					useByte <- !any(maxs == 255L, na.rm = TRUE) || all(nacell(x, warn = FALSE) == 0)
+					datatype <- if (useByte) "Byte" else "UInt16"
+
 				} else if (all(mins >= 0L & maxs <= 65534L)) {
 					datatype <- "UInt16"
 				} else if (all(mins >= -32767L & maxs <= 32767L)) {
@@ -212,30 +235,7 @@ setMethod(
 			
 			}
 			
-			if (any(datatype == "INT1U")) datatype[datatype == "INT1U"] <- "Byte" # will not write, for some reason
-			# if (any(datatype == "INT1U")) datatype[datatype == "INT1U"] <- "UInt16"
-			if (any(datatype == "INT2U")) datatype[datatype == "INT2U"] <- "UInt16"
-			if (any(datatype == "INT2S")) datatype[datatype == "INT2S"] <- "Int32"
-			if (any(datatype == "FLT4S")) datatype[datatype == "FLT4S"] <- "Float32"
-			if (any(datatype == "FLT8S")) datatype[datatype == "FLT8S"] <- "Float64"
-			
-			if (length(datatype) > 1L) {
-				datatype <- if (any(datatype == "Float64")) {
-					"Float64"
-				} else if (any(datatype == "Float32")) {
-					"Float32"
-				} else if (any(datatype == "Int32")) {
-					"Int32"
-				} else if (any(datatype == "UInt16")) {
-					"UInt16"
-				} else if (any(datatype == "Byte")) {
-					"Byte" # Will not write, for some reason
-					# "UInt16"
-				}
-				
-			}
-
-			if (any(datatype(x, "fasterRaster") %in% c("float", "double")) & datatype %in% c("Byte", "UInt16", "Int32")) {
+			if (any(datatype(x, "fasterRaster") %in% c("float", "double")) & datatype %in% c("Byte", "UInt16", "Int16", "Int32")) {
 
 				stop("Trying to save non-integer rasters with an integer datatype. You can:\n  * Change the datatype of the raster to integer using as.int(), trunc(), round(), floor(), or ceiling();\n  * Change the raster to a non-integer type using as.float() or as.doub();\n  * When using writeRaster(), set argument `datatype` to `FLT4S` or `FLT8S`, depending on their minimum and maximum values.")
 				
@@ -261,7 +261,7 @@ setMethod(
 				} else {
 					createopt <- c(createopt, "BIGTIFF=IF_NEEDED")
 				}
-				if (datatype %in% c("Byte", "UInt16", "Int32")) createopt <- c(createopt, "PREDICTOR=2")
+				if (datatype %in% c("Byte", "UInt16", "Int16", "Int32")) createopt <- c(createopt, "PREDICTOR=2")
 				if (datatype %in% c("Float32", "Float64")) createopt <- c(createopt, "PREDICTOR=3")
 				
 				createopt <- unique(createopt)
