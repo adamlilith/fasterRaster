@@ -7,6 +7,9 @@ library(terra)
 # Elevation raster and points at which Dypsis have been collected:
 madElev <- fastData("madElev")
 
+# For speed, use a coarser version of this raster:
+madElev <- aggregate(madElev, 4, na.rm = TRUE)
+
 # Convert a SpatRaster to a GRaster and sf to GVector:
 elev <- fast(madElev)
 

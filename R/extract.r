@@ -235,6 +235,12 @@ methods::setMethod(
 
                 }
 
+                # GRASS 8.4 and later report a maximum of -Inf if all cells in a geometry are NA
+                if (any(method == "maximum")) {
+                    maxs <- as.numeric(extracted$maximum)
+                    extracted$maximum <- ifelse(is.finite(maxs), maxs, NA_real_)
+                }
+
                 if (any(fun %in% c("sd", "var", "cv"))) {
                     n <- as.numeric(extracted$number)
                     sampleVar <- ifelse(n > 1, extracted$variance * n / (n - 1), NA_real_)
