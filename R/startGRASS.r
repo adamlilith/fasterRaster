@@ -935,6 +935,13 @@
 		}
 
 		rgrass::execGRASS("g.proj", flags = "c", wkt = wktFile, ignore.stderr = ignore.stderr, intern = TRUE)
+
+		# "g.proj" writes the codes for the projection and UTM zone to DEFAULT_WIND. The saved region was made before they were known, so it needs updated. Otherwise, restoring it makes tools like v.in.ogr conclude that data in the same UTM zone have a different coordinate reference system.
+		savedWind <- file.path(locationPath, mapset, "windows", "input")
+		savedLines <- readLines(savedWind)
+		projLines <- grep("^(proj|zone):", readLines(defaultWind), value = TRUE)
+		writeLines(c(projLines, grep("^(proj|zone):", savedLines, value = TRUE, invert = TRUE)), con = savedWind)
+
 		rgrass::execGRASS("g.region", flags = "s", region = paste0("input@", mapset), ignore.stderr = ignore.stderr)
 		rgrass::execGRASS("g.region", flags = "d", ignore.stderr = ignore.stderr)
 
