@@ -81,7 +81,7 @@
 \item{...}{Arguments to pass to \code{\link[=project]{project()}}. This is used only if extracting from a \code{GRaster} at locations specified by a \code{GVector}, and they have a different coordinate reference system. In this case, users should specify the \code{wrap} argument to \code{\link[=project]{project()}}.}
 }
 \value{
-A \code{data.frame} or \code{data.table}.
+A \code{data.frame} or \code{data.table}. If \code{y} is a "points" \code{GVector}, the output has one row per point, so a "multipart" geometry has as many rows as it has points. Rows are in the order of the geometries to which the points belong. When \code{x} is a \code{GVector}, the \code{id.y} column is the index of the point (not of the geometry).
 }
 \description{
 \code{extract()} obtains the values of a \code{GRaster} or \code{GVector} associated with the locations of a set of points. The output depends on the input:

@@ -3,6 +3,10 @@ o Now works with **GRASS** installed with the OSGeo4W installer *or* the standal
 o On macOS, addons installed with **GRASS** 8.5 and later are found in their new default folder (e.g., `~/Library/GRASS/GRASS8/Addons8.5`).  
 o On Linux and macOS, addons already in the default **GRASS** addons folder are found when **fasterRaster** starts **GRASS**. Previously, this folder was sought inside the working folder.  
 o `centroids()` now reports the correct y-coordinates in the table of the output when the input is a `GRaster`. Previously, the `y` column held the volume of each clump.  
+o `crds()` and `st_coordinates()` now return one row per point for "points" `GVector`s. Previously, points that shared a geometry ("multipart" points) were dropped or caused an error. This may affect code that expects one row per geometry.  
+o `extract()` with a "points" `GVector` returns one row per point, in the order of the geometries, so values always match the coordinates when `xy = TRUE`.  
+o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
+o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 
 # fasterRaster 8.4.1.3 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  

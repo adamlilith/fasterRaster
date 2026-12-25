@@ -106,6 +106,23 @@ methods::setMethod(
         flags = c(.quiet(), "overwrite")
     )
     do.call(rgrass::execGRASS, args = args)
+
+    # for polygons, `v.to.points` also creates points along holes, but these have no category because they do not belong to a geometry... removing them
+    if (gtype == "area") {
+
+        srcIn <- src
+        src <- .makeSourceName("as_points_v_extract", "vector")
+        rgrass::execGRASS(
+            cmd = "v.extract",
+            input = srcIn,
+            output = src,
+            type = "point",
+            cats = paste0("1-", max(.vCats(srcIn))),
+            flags = c(.quiet(), "overwrite", "t")
+        )
+
+    }
+
     makeGVector(src, table = NULL)
 
     } # E#OF

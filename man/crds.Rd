@@ -21,7 +21,7 @@ st_coordinates(x)
 \item{na.rm}{Logical: If \code{TRUE}, remove cells that are \code{NA} (\code{GRaster}s only).}
 }
 \value{
-A \code{matrix}, \code{data.frame}, or \code{list}.
+A \code{matrix}, \code{data.frame}, or \code{list}. For a "points" \code{GVector}, the output has one row per point, so a "multipart" geometry has as many rows as it has points (i.e., the number of rows equals \code{\link[=nsubgeom]{nsubgeom()}}, not \code{\link[=ngeom]{ngeom()}}). Rows are in the order of the geometries to which the points belong.
 }
 \description{
 Returns the coordinates of the center of cells of a \code{GRaster} or coordinates of a \code{GVector}'s vertices. The output will be a \code{matrix}, \code{data.frame}, or \code{list}. If you want the output to be a "points" \code{GVector}, use \code{\link[=as.points]{as.points()}}.

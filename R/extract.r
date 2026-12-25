@@ -40,7 +40,7 @@
 #'
 #' @param ... Arguments to pass to [project()]. This is used only if extracting from a `GRaster` at locations specified by a `GVector`, and they have a different coordinate reference system. In this case, users should specify the `wrap` argument to [project()].
 #'
-#' @returns A `data.frame` or `data.table`.
+#' @returns A `data.frame` or `data.table`. If `y` is a "points" `GVector`, the output has one row per point, so a "multipart" geometry has as many rows as it has points. Rows are in the order of the geometries to which the points belong. When `x` is a `GVector`, the `id.y` column is the index of the point (not of the geometry).
 #'
 #' @example man/examples/ex_extract.r
 #'
@@ -556,6 +556,7 @@ methods::setMethod(
 			
 			yy <- y[(1L + (set - 1L) * nPerSet):min(set * nPerSet, n)]
 			thisOut <- .extractFromVect(x, y = yy, xy = xy, data.table = TRUE, verbose = FALSE)
+			thisOut$id.y <- thisOut$id.y + as.integer((set - 1L) * nPerSet) # index across all sets
 			out <- rbind(out, thisOut)
 		
 		}
@@ -739,13 +740,14 @@ methods::setMethod(
             points = ySrc,
             null_value = "NA",
             separator = "pipe",
-            flags = c(.quiet(), "overwrite"),
+            flags = c(.quiet(), "overwrite", "v"), # "v" ==> first column is category of each point
             intern = TRUE
         )
 
         vals <- strsplit(vals, split = "\\|")
         vals <- do.call(rbind, vals)
-        vals <- vals[ , 4L:ncol(vals)]
+        # order by geometry so rows match those from .crdsVect()
+        vals <- vals[order(as.integer(vals[ , 1L])), 5L:ncol(vals), drop = FALSE]
         vals <- data.table::as.data.table(vals)
         names(vals) <- xNames[index]
 
