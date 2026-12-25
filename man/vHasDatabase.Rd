@@ -13,6 +13,6 @@
 Logical.
 }
 \description{
-\strong{GRASS} vectors can be lined to one or more attribute tables, or "databases.". This function tests to see if the vector does indeed have a database. This function is typically used by developers.
+\strong{GRASS} vectors can be lined to one or more attribute tables, or "databases.". This function tests to see if the vector has a database in layer 1, which is the only layer \strong{fasterRaster} uses. This function is typically used by developers.
 }
 \keyword{internal}

@@ -64,6 +64,7 @@ o `global()`, `zonal()`, and `extract()` (with lines or polygons) now report the
 o `global()` now returns `NA` for rasters with only `NA` cells. Previously, it failed or returned 0, `-Inf`, or `NaN`, depending on the statistic. `datatype()` no longer fails on these rasters.  
 o `vect()` and `st_as_sf()` now return polygons in the same order as in the `GVector` with **GRASS** 8.3 and 8.4.  
 o `st_as_sf()` no longer needs the **tibble** package, so its output is now a plain `sf` data frame.  
+o `vect()`, `st_as_sf()`, and `writeVector()` no longer include a data table that was removed with `dropTable()`, or that was saved earlier if `attachTable = FALSE`.  
 
 # fasterRaster 8.4.1.4 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  

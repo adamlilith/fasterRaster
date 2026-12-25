@@ -64,6 +64,9 @@ setMethod(
 		table <- as.data.frame(x)
 		.vAttachDatabase(x, table = table, replace = TRUE)
 
+	# a table attached earlier would be saved, even if it was since removed from the GVector with dropTable()
+	} else if (.vHasDatabase(x)) {
+		.vAttachDatabase(x, replace = TRUE)
 	}
 
 	### general arguments
