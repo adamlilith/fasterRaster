@@ -361,6 +361,7 @@ methods::setMethod(
 						intern = TRUE
 					)
 				)
+				.stopIfNotLoaded(src, x)
 
 				valid <- !any(c(
 					grepl(assessment, pattern = "WARNING: The output contains topological errors"),
@@ -404,8 +405,10 @@ methods::setMethod(
 					output = src,
 					snap = thisSnap,
 					min_area = thisArea,
-					flags = c(.quiet(), "overwrite", "t", correctTopoFlag)
+					flags = c(.quiet(), "overwrite", "t", "o", correctTopoFlag)
 				)
+
+				.stopIfNotLoaded(src, x)
 
 				# if (!exists("table", inherits = TRUE, mode = "numeric")) table <- .vAsDataTable(src)
 				info <- .vectInfo(src)
@@ -507,7 +510,7 @@ methods::setMethod(
 							output = src,
 							snap = thisSnap,
 							min_area = thisArea,
-							flags = c(.quiet(), "overwrite", "t", correctTopoFlag)
+							flags = c(.quiet(), "overwrite", "t", "o", correctTopoFlag)
 						)
 						
 						made <- .exists(src)
@@ -567,7 +570,7 @@ methods::setMethod(
 							output = src,
 							snap = thisSnap,
 							min_area = thisArea,
-							flags = c(.quiet(), "overwrite", "t", correctTopoFlag)
+							flags = c(.quiet(), "overwrite", "t", "o", correctTopoFlag)
 						)
 						
 						made <- .exists(src)
@@ -631,7 +634,7 @@ methods::setMethod(
 							output = src,
 							snap = thisSnap,
 							min_area = thisArea,
-							flags = c(.quiet(), "overwrite", "t", correctTopoFlag)
+							flags = c(.quiet(), "overwrite", "t", "o", correctTopoFlag)
 						)
 						
 						made <- .exists(src)
@@ -1064,5 +1067,25 @@ methods::setMethod(
 	out <- tempfile(fileext = ".tif")
 	terra::writeRaster(xRast, filename = out, datatype = if (fitsInteger) "INT4S" else "FLT8S")
 	out
+
+}
+
+#' Stop if a vector was not loaded into GRASS
+#'
+#' @description On Windows, `rgrass::execGRASS()` does not cause an error when a **GRASS** tool fails, and messages from the tool are not shown. This function stops with the messages from **GRASS** if the vector does not exist.
+#'
+#' @param src Character: The [sources()] name the vector should have in **GRASS**.
+#' @param x Character: File from which the vector was loaded.
+#'
+#' @returns `TRUE` (invisibly) if the vector exists. Otherwise, the function stops with an error.
+#'
+#' @noRd
+.stopIfNotLoaded <- function(src, x) {
+
+	if (.exists(src)) return(invisible(TRUE))
+
+	# load the vector again, this time recording the messages
+	messages <- .grassMessages("v.in.ogr", input = x, output = src, flags = c(.quiet(), "overwrite", "t", "o"))
+	stop("The vector could not be loaded into GRASS. Messages from GRASS:\n", paste(messages, collapse = "\n"))
 
 }

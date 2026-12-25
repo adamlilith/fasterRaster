@@ -111,26 +111,13 @@ removeAddon <- function(x, check = TRUE) {
 
 #' Install an addon with "g.extension" and capture its messages
 #'
-#' @description [rgrass::execGRASS()] does not return error messages on Windows, so it is only used here to compose the command.
-#'
 #' @param x Character: Name of one addon.
 #'
 #' @returns Character vector with the output and error messages of `g.extension`.
 #'
 #' @noRd
 .runAddonInstaller <- function(x) {
-
-	command <- rgrass::doGRASS("g.extension", operation = "add", extension = x, flags = .quiet())
-	tool <- attr(command, "cmd")
-
-	# a non-zero exit status causes a warning, but installAddon() checks if the addon was installed
-	tryCatch(
-		suppressWarnings(
-			system2(tool, substring(command, nchar(tool) + 2L), stdout = TRUE, stderr = TRUE)
-		),
-		error = conditionMessage
-	)
-
+	.grassMessages("g.extension", operation = "add", extension = x, flags = .quiet())
 }
 
 #' Install an addon for Windows from the "GRASS" website
