@@ -5,7 +5,7 @@
 #' @param x A `GVector`.
 #' @param by Character: If `""` (default), then a convex hull is created for all geometries together. Otherwise, this is the name of a field in the vector. Hulls will be created for each set of geometries with the same value in this column.
 #'
-#' @return A `GVector`.
+#' @return If `by` is `""`, a `GVector`. Otherwise, a `list` with one `GVector` per group, named by the values in the `by` column. The hulls are not combined into one `GVector` because hulls of different groups can overlap, and **GRASS** vectors cannot represent overlapping polygons. Groups with fewer than three geometries are skipped with a warning. If all groups are skipped, `NULL` is returned.
 #'
 #' @seealso \code{link[terra]{convHull}}, \code{link[sf]{st_convex_hull}}, tool `v.hull` in **GRASS** (see `grassHelp("v.hull")`)
 #'
@@ -53,7 +53,7 @@ methods::setMethod(
 
 			if (ngeom(xx) < 3L) {
 
-				warnings("Skipping ", uniq, " in column ", by, " because it has <3 locations.")
+				warning("Skipping ", uniq, " in column ", by, " because it has <3 locations.")
 
 			} else {
 					
@@ -74,18 +74,10 @@ methods::setMethod(
 		} # next set
 		
 		# remove any NULL polygons
+		names(vects) <- uniques[seq_along(vects)] # `vects` is shorter than `uniques` if the last groups were skipped
 		vects <- Filter(Negate(is.null), vects)
 		
-		if (length(vects) == 0L) {
-			out <- NULL
-		} else {
-
-			# concatenate
-			args <- list(x = vects[[1L]])
-			if (length(vects) > 1L) args <- c(args, list(vects[2:length(vects)]))
-			out <- do.call("c", args = args)
-
-		}
+		out <- if (length(vects) == 0L) NULL else vects
 	
 	}
 	out

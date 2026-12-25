@@ -13,7 +13,7 @@
 \item{by}{Character: If \code{""} (default), then a convex hull is created for all geometries together. Otherwise, this is the name of a field in the vector. Hulls will be created for each set of geometries with the same value in this column.}
 }
 \value{
-A \code{GVector}.
+If \code{by} is \code{""}, a \code{GVector}. Otherwise, a \code{list} with one \code{GVector} per group, named by the values in the \code{by} column. The hulls are not combined into one \code{GVector} because hulls of different groups can overlap, and \strong{GRASS} vectors cannot represent overlapping polygons. Groups with fewer than three geometries are skipped with a warning. If all groups are skipped, \code{NULL} is returned.
 }
 \description{
 Create a minimum convex hull around a spatial vector.

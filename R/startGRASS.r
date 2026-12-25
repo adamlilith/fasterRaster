@@ -16,7 +16,7 @@
 #' @param location,mapset Character or `NULL`: Names of the **GRASS** location and mapset. If `NULL`, random names are used.
 #' @param override Logical: If `TRUE`, allow an existing "GISRC" file and **GRASS** session to be overwritten.
 #' @param use_g.dirseps.exe Logical: If `TRUE` (default), normalize Windows paths.
-#' @param pid Integer: Process ID used to define the `GIS_LOCK` environment variable. If missing, a random value is used.
+#' @param pid Integer: Process ID used to define the `GIS_LOCK` environment variable. If missing, the ID of the current **R** process is used. **GRASS** refuses to open a mapset that was locked by a process that is still running, so a random value could match an unrelated program.
 #' @param remove_GISRC Logical: If `TRUE`, [rgrass::remove_GISRC()] will delete the "GISRC" file when called.
 #' @param ignore.stderr Logical: If `TRUE`, silence output to standard error. This does not apply on Windows.
 #' @param tempdir Character: Folder for temporary files.
@@ -61,10 +61,11 @@
 			)
 		}
 		# no error means the session can be overridden
+		.unlockMapset()
 		rgrass::unset.GIS_LOCK()
 	}
 
-	if (missing(pid)) pid <- sample.int(1000L, 1L)
+	if (missing(pid)) pid <- Sys.getpid()
 	pid <- as.integer(pid)
 
 	stopifnot(
@@ -676,6 +677,34 @@
 		mapset = mapset,
 		locationPath = locationPath
 	)
+
+}
+
+#' Unlock the active mapset if it was locked by this R process
+#'
+#' @description The **GRASS** tool `g.mapset` locks the mapset it opens and unlocks the one it leaves. Starting **GRASS** again does not unlock the mapset that was active, so the session could not return to it. Locks made by other processes (e.g., a **GRASS** shell from which **R** was started) are kept.
+#'
+#' @returns `TRUE` (invisibly) if a lock was removed and `FALSE` if not.
+#'
+#' @noRd
+.unlockMapset <- function() {
+
+	# rgrass::unlink_.gislock() finds the mapset using environment variables, which g.mapset does not update, so use the GISRC file
+	gisrc <- Sys.getenv("GISRC")
+	if (!file.exists(gisrc)) return(invisible(FALSE))
+
+	session <- readLines(gisrc, warn = FALSE)
+	keys <- c("GISDBASE", "LOCATION_NAME", "MAPSET")
+	values <- sub("^[^:]*: *", "", session[match(keys, sub(":.*$", "", session))])
+	if (anyNA(values)) return(invisible(FALSE))
+
+	lockFile <- file.path(values[1L], values[2L], values[3L], ".gislock")
+	if (!file.exists(lockFile)) return(invisible(FALSE))
+
+	lockPid <- readBin(lockFile, what = "integer", n = 1L)
+	if (!identical(lockPid, Sys.getpid())) return(invisible(FALSE))
+
+	invisible(unlink(lockFile) == 0L)
 
 }
 
