@@ -167,6 +167,11 @@ methods::setMethod(
             )
             method <- unique(unlist(grassStats[fun]))
 
+            # Before GRASS 8.4, the maximum and range are missing if no values in a geometry are positive.
+            # The maximum is instead calculated from the minimum of the negated values.
+            fixMax <- grassInfo("versionNumber") < 8.4 && any(method %in% c("maximum", "range"))
+            if (fixMax) method <- union(method, "minimum")
+
             srcs <- sources(x)
             # large values in integer rasters cause overflow when calculating these statistics
             if (any(method %in% c("variance", "stddev", "coeff_var"))) {
@@ -196,6 +201,20 @@ methods::setMethod(
                 if (any(method == "percentile")) args$percentile <- prob
                 do.call(rgrass::execGRASS, args = args)
 
+                if (fixMax) {
+
+                    srcNeg <- .makeSourceName("extract_negated", "raster")
+                    .r.mapcalc(paste0(srcNeg, " = -", srcs[i]))
+
+                    args$raster <- srcNeg
+                    args$column_prefix <- paste0(prefix, "_negated")
+                    args$method <- "minimum"
+                    args$percentile <- NULL
+                    do.call(rgrass::execGRASS, args = args)
+                    .rm(srcNeg, type = "raster", warn = FALSE)
+
+                }
+
                 extracted <- .vAsDataTable(y)
 
                 # The table can have one row per subgeometry, so keep one row per geometry.
@@ -207,6 +226,14 @@ methods::setMethod(
                 extracted <- extracted[ , startsWith(names(extracted), paste0(prefix, "_")), with = FALSE]
                 names(extracted) <- sub(names(extracted), pattern = paste0(prefix, "_"), replacement = "")
                 names(extracted)[startsWith(names(extracted), "percentile")] <- "percentile"
+
+                if (fixMax) {
+
+                    maxs <- -extracted$negated_minimum
+                    if (any(method == "range")) extracted$range <- maxs - extracted$minimum
+                    if (any(method == "maximum")) extracted$maximum <- maxs
+
+                }
 
                 if (any(fun %in% c("sd", "var", "cv"))) {
                     n <- as.numeric(extracted$number)

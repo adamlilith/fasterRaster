@@ -59,6 +59,11 @@ o `spatSample()` for a `GVector` no longer adds a column named `xy` when `xy = T
 o `kernel()` now uses Silverman's rule to select the bandwidth when using the (default) Epanechnikov kernel with `optimize = TRUE` and `h = NULL`, as documented. Previously, it used 1/5th of the shorter side of the extent, so **output from default settings will differ from previous versions**.  
 o Removed the `addonsDir` option from `faster()`. It had no effect, because **fasterRaster** uses the default **GRASS** addons folder. Code that sets this option will still run, but will show a warning.  
 o Updates to run with **GRASS** 8.5 and 8.6.  
+o `longlat()` now reports the coordinates of cell centers with **GRASS** 8.3 and 8.4. Previously, they were off by half a cell with these versions. It also works with `degrees = FALSE`, which caused an error with any version.  
+o `global()`, `zonal()`, and `extract()` (with lines or polygons) now report the correct maximum and range with **GRASS** 8.3 if no values are positive. Previously, the maximum was the minimum or missing (a bug in **GRASS** before version 8.4).  
+o `global()` now returns `NA` for rasters with only `NA` cells. Previously, it failed or returned 0, `-Inf`, or `NaN`, depending on the statistic. `datatype()` no longer fails on these rasters.  
+o `vect()` and `st_as_sf()` now return polygons in the same order as in the `GVector` with **GRASS** 8.3 and 8.4.  
+o `st_as_sf()` no longer needs the **tibble** package, so its output is now a plain `sf` data frame.  
 
 # fasterRaster 8.4.1.4 (2026-11-24)
 o Small update to `import` to fix issue on some Linux systems.  

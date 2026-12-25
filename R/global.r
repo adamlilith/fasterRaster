@@ -103,7 +103,24 @@ methods::setMethod(
 	### for each layer
 	for (i in seq_len(nLayers)) {
 
-		if (any(fun == "quantile")) {
+		args <- list(
+			cmd = "r.univar",
+			map = src[i],
+			flags = c(.quiet(), "r", "g"), # "g" ==> report values with full precision
+			Sys_show.output.on.console = FALSE,
+			echoCmd = FALSE,
+			intern = TRUE
+		)
+
+		if (versionNumber >= 8.4) args$nprocs <- faster("cores")
+		if (any(fun == "median")) args$flags <- c(args$flags, "e")
+
+		info <- do.call(rgrass::execGRASS, args)
+
+		# GRASS reports 0, -Inf, or NaN for statistics of a raster with only NA cells, so these are left as NA
+		allNA <- .univarStat(info, "n") == 0
+
+		if (any(fun == "quantile") && !allNA) {
 
 			# NB using r.quantile() can be **much** faster than using "r.univar" to get quantiles!!! (minutes vs weeks)
 
@@ -118,24 +135,6 @@ methods::setMethod(
 				echoCmd = FALSE,
 				intern = TRUE
 			)
-
-		}
-
-		if (any(fun != "quantile")) {
-
-			args <- list(
-				cmd = "r.univar",
-				map = src[i],
-				flags = c(.quiet(), "r", "g"), # "g" ==> report values with full precision
-				Sys_show.output.on.console = FALSE,
-				echoCmd = FALSE,
-				intern = TRUE
-			)
-
-			if (versionNumber >= 8.4) args$nprocs <- faster("cores")
-			if (any(fun == "median")) args$flags <- c(args$flags, "e")
-
-			info <- do.call(rgrass::execGRASS, args)
 
 		}
 			
@@ -172,7 +171,13 @@ methods::setMethod(
 		}
 			
 		### for each function
-		for (countFun in seq_along(fun)) {
+		if (allNA) {
+			funsToDo <- integer()
+		} else {
+			funsToDo <- seq_along(fun)
+		}
+
+		for (countFun in funsToDo) {
 
 			thisFun <- fun[countFun]
 
@@ -195,11 +200,20 @@ methods::setMethod(
 
 			} else {
 			
-				# r.univar returns "nan" if all values on the raster are the same... but the minimum is the given value, so use that
 				if (thisFun == "max") {
 				
 					this <- .univarStat(info, "max")
-					if (is.nan(this)) this <- .univarStat(info, "min")
+
+					# before GRASS 8.4, r.univar returns "nan" if no values are positive, so use the minimum of the negated values
+					if (is.nan(this)) {
+
+						srcNeg <- .makeSourceName("r_mapcalc", "raster")
+						.r.mapcalc(ex = paste0(srcNeg, " = -", src[i]))
+						on.exit(.rm(srcNeg, type = "raster", warn = FALSE), add = TRUE)
+
+						this <- -.global(srcNeg, "min")[["min"]]
+
+					}
 					
 				} else if (thisFun == "quantile") {
 				
