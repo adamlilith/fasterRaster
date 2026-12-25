@@ -23,6 +23,7 @@ o `[` for a `GVector` now always returns the geometries that match the rows of t
 o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` no longer fails when `overlap = TRUE` (the default), and returns one row per geometry. Previously, `overlap = FALSE` returned one row per subgeometry.  
 o `extract()` from a `GRaster` with a "lines" or "polygons" `GVector` now works for `fun = "sd"`, `"var"`, and `"cv"`. Columns are in the order of `fun`.  
 o `extract()` from a `GRaster` now uses the entire raster, even if a smaller raster was used beforehand.  
+o `global()`, `zonal()`, `extract()`, `scale()`, `scalepop()`, and `princomp()` now calculate the correct standard deviation, variance, and coefficient of variation for integer rasters with values >46340 or <-46340. Previously, these could be wrong (often 0) with no error, because of integer overflow in **GRASS**.  
 o `extract()` from a `GVector` at more than 900 points now numbers `id.y` across all points. Previously, numbering restarted every 900 points.  
 o `as.points()` no longer returns points along holes in polygons that do not belong to any geometry.  
 o `fast()` now keeps every point of "multipoint" vectors. Previously, only the first point of each geometry was kept.  
