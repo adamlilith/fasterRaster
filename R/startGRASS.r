@@ -111,6 +111,7 @@
 
 		# rgrass sets this to "exe" (without the period) when it is loaded, so rgrass::execGRASS() does not work on Windows until this is corrected
 		assign("addEXE", ".exe", envir = rgrassCache)
+		.resetBatchTools()
 
 		if (use_g.dirseps.exe) gisDbase <- normalizePath(gisDbase, winslash = "/", mustWork = TRUE)
 		locationPath <- file.path(gisDbase, location)
@@ -185,6 +186,21 @@
 #' @noRd
 .rgrassCache <- function() {
 	utils::getFromNamespace(".GRASS_CACHE", ns = "rgrass")
+}
+
+#' Make "rgrass" list the "GRASS" tools that are batch files again
+#'
+#' @description On Windows, [rgrass::execGRASS()] calls tools written in Python, such as `g.extension`, using a ".bat" file and all others using an ".exe" file. It lists the ".bat" files only once per **R** session. If this happens before **GRASS** is started, the list is empty, and tools like `g.extension` fail with "'g.extension.exe' not found" until **R** is restarted. Addons installed after the list was made have the same problem. This function clears the list, so **rgrass** makes it again the next time it runs a tool it has not used before.
+#'
+#' @returns `NULL` (invisibly).
+#'
+#' @noRd
+.resetBatchTools <- function() {
+
+	# rgrass uses an empty string to indicate the list has not been made
+	assign("WN_bat", "", envir = .rgrassCache())
+	invisible(NULL)
+
 }
 
 #' Ask if an existing session should be overridden

@@ -2,9 +2,11 @@
 #'
 #' @description These functions handle **GRASS** addons, which are optional tools that can be installed. Most functions in **fasterRaster** rely on "base" **GRASS** tools (not addons), but a few do.
 #'
-#' * `addons()`: Either lists all installed addons or verifies if one or more specific addons are installed.
+#' * `addons()`: Either lists all installed addons or verifies if one or more specific addons are installed. An addon that **GRASS** lists as installed is ignored if its program is missing from the addons folder.
 #' * `installAddon()`: Installs a **GRASS** addon. An addon typically only needs installed once. You can install an addon, quit and restart **R**, attach **fasterRaster**, and any installed addons can be used without using this function again. 
 #' * `removeAddon()`: Delete an installed addon from your system.
+#'
+#' **GRASS** must be running to use these functions, so use [fast()] at least once beforehand.
 #'
 #' @param x Either `NULL` or a character specifying the name of a **GRASS** addons tool. If `NULL`, a vector of installed addons is returned. If a character vector is provided, a logical vector is returned, one per value in `x` that indicates if the respective addon is installed.
 #'
@@ -19,7 +21,15 @@
 #' @export
 addons <- function(x = NULL) {
 
+	.prepareAddonTools()
 	out <- rgrass::execGRASS("g.extension", flags = "a", intern = TRUE)
+	
+	# GRASS keeps listing an addon if its files were deleted without using "g.extension", so also look for the program. Addons for the GRASS GUI ("wx.") have no program.
+	if (nzchar(Sys.getenv("GRASS_ADDON_BASE"))) {
+		hasProgram <- vapply(out, function(addon) length(.addonPrograms(addon)) > 0L, logical(1L))
+		out <- out[hasProgram | startsWith(out, "wx.")]
+	}
+
 	if (is.null(x)) {
 		out <- sort(out)
 	} else if (!is.null(x)) {
@@ -34,6 +44,8 @@ addons <- function(x = NULL) {
 #' @rdname addons
 #' @export
 installAddon <- function(x, check = TRUE) {
+
+	.prepareAddonTools()
 
 	if (check) {
 
@@ -69,9 +81,47 @@ removeAddon <- function(x, check = TRUE) {
 
 	# without the "f" flag, GRASS only lists the files it would remove
 	rgrass::execGRASS("g.extension", operation = "remove", extension = x, flags = c(.quiet(), "f"))
+	
+	# "g.extension" only deletes files it recorded when installing the addon. If it has no record, it looks for file names without extensions, so it misses ".exe", ".bat", and ".py" files on Windows.
+	unlink(.addonPrograms(x))
 	success <- !addons(x)
 	if (!success) warning("Addon could not be removed.")
 	invisible(success)
+
+}
+
+#' Prepare to run "GRASS" tools for managing addons
+#'
+#' @description Fails if **GRASS** has not been started. Otherwise, makes **rgrass** list the tools that are batch files again (see `.resetBatchTools()`) so that recently installed addons are found.
+#'
+#' @returns `NULL` (invisibly).
+#'
+#' @noRd
+.prepareAddonTools <- function() {
+
+	if (!grassStarted()) stop("GRASS has not been started. Use faster() to set the folder in which GRASS is installed, then fast() at least once to start GRASS.")
+	.resetBatchTools()
+
+}
+
+#' Find the program files of an addon
+#'
+#' @param x Character: Name of one addon.
+#'
+#' @returns Character vector with the paths of existing files. This has length 0 if there are none or if the environment variable `GRASS_ADDON_BASE` is not defined.
+#'
+#' @noRd
+.addonPrograms <- function(x) {
+
+	addonsPath <- Sys.getenv("GRASS_ADDON_BASE")
+	if (!nzchar(addonsPath)) return(character())
+
+	# On Windows, compiled addons are "bin/<name>.exe", and Python addons are "bin/<name>.bat" plus "scripts/<name>.py". Elsewhere, names have no extension.
+	files <- c(
+		file.path(addonsPath, "bin", paste0(x, c("", ".exe", ".bat"))),
+		file.path(addonsPath, "scripts", paste0(x, c("", ".py")))
+	)
+	files[file.exists(files)]
 
 }
 
